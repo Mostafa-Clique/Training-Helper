@@ -20,7 +20,12 @@ if '--glb64' in sys.argv:       # fallback copies the artifact page fetches when
     for m in manifest:
         raw = open(os.path.join(ROOT, 'site', 'glb', m['slug'] + '.glb'), 'rb').read()
         open(os.path.join(ROOT, 'site', 'glb64', m['slug'] + '.txt'), 'w').write(base64.b64encode(raw).decode())
-page = src.replace('/*MANIFEST*/', json.dumps(manifest, separators=(',', ':'))).replace('/*ASSETS*/', json.dumps(assets, separators=(',', ':')))
+# translations: src/i18n/<lang>.json, each a map from the English text to the translation
+i18n = {}
+for f in sorted(os.listdir(os.path.join(ROOT, 'src', 'i18n'))):
+    if f.endswith('.json'):
+        i18n[f[:-5]] = {k: v for k, v in json.load(open(os.path.join(ROOT, 'src', 'i18n', f), encoding='utf-8')).items() if not k.startswith('@')}
+page = src.replace('/*MANIFEST*/', json.dumps(manifest, separators=(',', ':'))).replace('/*ASSETS*/', json.dumps(assets, separators=(',', ':'))).replace('/*I18N*/', json.dumps(i18n, ensure_ascii=False, separators=(',', ':')))
 PWA = ('<link rel="manifest" href="app.webmanifest">\n<meta name="theme-color" content="#1D6B58">\n'
        '<link rel="icon" href="icon-192.png">\n<link rel="apple-touch-icon" href="icon-192.png">\n'
        '<meta name="apple-mobile-web-app-capable" content="yes">')
