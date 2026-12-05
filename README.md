@@ -4,6 +4,8 @@ A 12-week bodyweight training plan as a single web page: the full plan with anim
 
 **Live site:** https://mostafa-clique.github.io/Training-Helper/
 
+**Languages:** English, العربية (right to left), Français, Español. **Themes:** match device, pine light, pine night, sand, slate night, high contrast. Both are under **Settings** in the top bar.
+
 Records are kept in your browser. Use **Dashboard → Back up your records** to save a backup file and to load it on another device. The site can be installed to a phone's home screen and works offline after the first visit.
 
 ## Layout
@@ -11,7 +13,7 @@ Records are kept in your browser. Use **Dashboard → Back up your records** to 
 | Folder | What it holds |
 |---|---|
 | `site/` | The deployed site: `index.html`, 23 models in `glb/`, offline service worker, app manifest and icons |
-| `src/` | Page source (`index.src.html`) and the exercise manifest |
+| `src/` | Page source (`index.src.html`), the exercise manifest, and translations in `src/i18n/<lang>.json` |
 | `generator/` | Python figure rig, the 23 exercise animations and the hand-written GLB exporter |
 | `tools/` | `make_page.py` builds `site/index.html`; `browser_check.py` is a headless smoke test |
 | `docs/` | The plan, work log, techniques and review notes from the first build |
@@ -26,3 +28,7 @@ python3 -m http.server --directory site 8000     # then open http://localhost:80
 ```
 
 Pushing changes under `site/` to `main` redeploys GitHub Pages through `.github/workflows/pages.yml`. When the models change, bump `VERSION` in `site/sw.js` so phones drop the old offline copy.
+
+## Translations
+
+`src/i18n/ar.json`, `fr.json` and `es.json` map the English text on the page to its translation. Any string without an entry shows in English, so a new feature never breaks a language. Placeholders such as `{n}` and HTML tags like `<b>` must stay in the translation. Arabic plural forms use the extra keys ending in `(two)`, `(few)` and `(many)`. Numbers keep Latin digits in every language so they match the inputs and the timer. Arabic loads Cairo and IBM Plex Sans Arabic from Google Fonts; no other outside code is used.
