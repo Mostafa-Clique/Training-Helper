@@ -554,5 +554,7 @@
  "Your starting numbers": "Tus cifras de inicio",
  "Height": "Altura",
  "Start weight": "Peso inicial",
- "Plank": "Plancha"
+ "Plank": "Plancha",
+ "Change camera angle": "Cambiar el ángulo de la cámara",
+ "Camera angle: {x}": "Ángulo de la cámara: {x}"
 }

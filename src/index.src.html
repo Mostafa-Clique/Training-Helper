@@ -411,6 +411,7 @@ a.btn.ib{display:inline-flex}
 .stage-slot .stage-box{aspect-ratio:auto;max-height:none;height:100%}
 .d-cam{position:absolute;top:8px;inset-inline:8px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none}
 .d-cam .btn{pointer-events:auto;font-size:.8rem;padding:4px 9px;background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(4px)}
+.d-cam .cyc{display:inline-flex;align-items:center;gap:6px;font-size:.85rem;font-weight:600;padding:6px 12px;min-height:36px}
 .d-cam .zm{margin-inline-start:auto;display:flex;gap:4px}
 .d-cam .zm .btn{width:32px;padding:4px 0}
 .d-snd{position:absolute;bottom:8px;inset-inline-end:8px;background:color-mix(in srgb,var(--panel) 82%,transparent)}
@@ -544,9 +545,7 @@ html.day-mode .d-grid{flex:1 1 auto;min-height:0}
     <div class="d-stage">
       <div class="stage-slot" id="day-stage"></div>
       <div class="d-cam" role="group" aria-label="Camera">
-        <button class="btn" type="button" data-view="best">Best angle</button>
-        <button class="btn" type="button" data-view="side">Side</button>
-        <button class="btn" type="button" data-view="front">Front</button>
+        <button class="btn cyc" type="button" data-cycle="best" title="Change camera angle" aria-label="Camera angle: Best angle"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h2l2-2h6l2 2h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Best angle</span></button>
         <span class="zm"><button class="btn" type="button" data-zoom="0.87" aria-label="Zoom in"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn" type="button" data-zoom="1.15" aria-label="Zoom out"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></span>
       </div>
       <button class="btn ib d-snd" type="button" id="p-sound" data-on="true" aria-label="Beeps on" title="Beeps on"><svg class="ico i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="ico i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l6 6M22 9l-6 6"/></svg></button>
@@ -1032,8 +1031,10 @@ var viewer=(function(){
 
   var cache={},pending={},ext=null,box=canvas.parentNode,model=null,meta=null,want=null,t=0,playing=!window.matchMedia('(prefers-reduced-motion:reduce)').matches,speed=1,last=0,visible=true,dirty=true;
   var cam={az:60,el:12,dist:4,target:[0,0.9,0]};
+  var VIEWS=['best','side','front','top'],VNAME={best:'Best angle',side:'Side',front:'Front',top:'Above'};
   function setView(kind){
     if(!meta) return;
+    var cy=document.querySelectorAll('[data-cycle]');for(var i=0;i<cy.length;i++){cy[i].setAttribute('data-cycle',kind);cy[i].querySelector('span').textContent=tx(VNAME[kind]||VNAME.best);cy[i].setAttribute('aria-label',tx('Camera angle: {x}',{x:tx(VNAME[kind]||VNAME.best)}));}
     cam.target=meta.centre.slice();
     if(kind==='side'){cam.az=90;cam.el=6;}else if(kind==='front'){cam.az=0;cam.el=8;}else if(kind==='top'){cam.az=meta.az;cam.el=72;}else{cam.az=meta.az;cam.el=13;}
     var asp=canvas.clientWidth/Math.max(1,canvas.clientHeight);
@@ -1094,7 +1095,7 @@ var viewer=(function(){
   scrub.addEventListener('input',function(){if(!model)return;scrubbing=true;t=scrub.value/1000*model.dur*0.9999;dirty=true;});
   scrub.addEventListener('change',function(){scrubbing=false;});
   scrub.addEventListener('pointerup',function(){scrubbing=false;});
-  document.addEventListener('click',function(ev){var b=ev.target.closest('[data-view],[data-zoom]');if(!b)return;if(b.hasAttribute('data-view'))setView(b.getAttribute('data-view'));else{cam.dist=Math.min(14,Math.max(1.2,cam.dist*parseFloat(b.getAttribute('data-zoom'))));dirty=true;}});
+  document.addEventListener('click',function(ev){var c=ev.target.closest('[data-cycle]');if(c){setView(VIEWS[(VIEWS.indexOf(c.getAttribute('data-cycle'))+1)%VIEWS.length]);return;}var b=ev.target.closest('[data-view],[data-zoom]');if(!b)return;if(b.hasAttribute('data-view'))setView(b.getAttribute('data-view'));else{cam.dist=Math.min(14,Math.max(1.2,cam.dist*parseFloat(b.getAttribute('data-zoom'))));dirty=true;}});
   /* orbit: drag, pinch, keys */
   var pts={},pinch=0;
   canvas.addEventListener('pointerdown',function(ev){pts[ev.pointerId]={x:ev.clientX,y:ev.clientY};try{canvas.setPointerCapture(ev.pointerId);}catch(e){}pinch=0;});
