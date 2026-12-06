@@ -77,6 +77,7 @@ section{padding:var(--s7) 0 var(--s2)}
 .prefs-p label{display:flex;flex-direction:column;gap:4px;font-size:.85rem;font-weight:600;color:var(--muted)}
 .prefs-p select{font-size:1rem;color:var(--ink);padding:7px 9px}
 @media (max-width:640px){.nav a{padding:5px 8px;font-size:.98rem;letter-spacing:.02em}.prefs summary span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+@media (max-width:400px){.nav a{padding:4px 6px;font-size:.86rem}}
 </style>
 <nav class="nav" aria-label="Views"><div class="wrap nav-in"><a href="#plan" data-nav="plan">Plan</a><a href="#today" data-nav="day" id="nav-today">Today · day 1</a><a href="#dashboard" data-nav="dash">Dashboard</a><details class="prefs" id="prefs"><summary><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></summary><div class="prefs-p"><label for="pref-lang">Language<select id="pref-lang"><option value="en" lang="en">English</option><option value="ar" lang="ar">العربية</option><option value="fr" lang="fr">Français</option><option value="es" lang="es">Español</option></select></label><label for="pref-theme">Theme<select id="pref-theme"><option value="">Match this device</option><option value="light">Pine, light</option><option value="dark">Pine, night</option><option value="sand">Sand</option><option value="slate">Slate night</option><option value="contrast">High contrast</option></select></label></div></details></div></nav>
 <div id="view-plan">
@@ -347,41 +348,77 @@ footer{padding:8px 0 44px}
 </div><!-- /view-plan -->
 
 <style>
-.d-head{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;padding:18px 0 14px}
-.d-head h2{font-size:clamp(1.8rem,5vw,2.5rem);margin-top:4px}
-.d-nav{display:flex;gap:8px}
+/* ---- workout screen: fills the window below the top bar, never scrolls the page ---- */
 a.btn{text-decoration:none;display:inline-block;color:var(--ink)}
 a.btn.play{color:var(--on-accent)}
-.banner{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;justify-content:space-between;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--panel));border-radius:10px;padding:10px 14px;margin-bottom:14px}
+.d-nav{display:flex;gap:8px}
+.banner{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));background:color-mix(in srgb,var(--accent) 8%,var(--panel));border-radius:10px;padding:6px 10px;margin-bottom:8px;font-size:.92rem}
 .banner.ok{border-color:color-mix(in srgb,var(--pine) 45%,var(--line));background:color-mix(in srgb,var(--pine) 8%,var(--panel))}
 .banner div{display:flex;gap:8px;flex-wrap:wrap}
-.d-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:22px;align-items:start}
-.d-main{background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
-.stage-slot .stage-box{aspect-ratio:16/10;max-height:min(40vh,400px)}
-.d-now{padding:14px 18px 6px}
+.btn:disabled{opacity:.4;cursor:default}
+.link{background:none;border:0;padding:0;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline}
+#view-day{max-width:1500px;margin:0 auto;padding:0 14px}
+.d-head{display:flex;gap:8px;align-items:center;padding:8px 0}
+.ib{display:inline-flex;align-items:center;justify-content:center;width:42px;height:42px;padding:0;border-radius:10px;flex:none}
+.ib .ico{width:22px;height:22px}
+a.btn.ib{display:inline-flex}
+.d-title{flex:1;min-width:0}
+.d-title h2{font-size:clamp(1.25rem,3.4vw,1.9rem);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-title p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.4}
+.d-title .pill{font-size:.7rem;padding:0 7px;margin:0;margin-inline-end:6px}
+.d-tabs{display:flex;gap:6px;flex:none}
+.d-tabs .btn{display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 12px;border-radius:10px;font-weight:600}
+.d-tabs .ico{width:20px;height:20px}
+.d-grid{display:grid;gap:12px}
+.d-stage{position:relative;background:var(--stage);border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:0}
+.stage-slot{position:absolute;inset:0}
+.stage-slot .stage-box{aspect-ratio:auto;max-height:none;height:100%}
+.d-cam{position:absolute;top:8px;inset-inline:8px;display:flex;flex-wrap:wrap;gap:4px;pointer-events:none}
+.d-cam .btn{pointer-events:auto;font-size:.8rem;padding:4px 9px;background:color-mix(in srgb,var(--panel) 82%,transparent);backdrop-filter:blur(4px)}
+.d-cam .zm{margin-inline-start:auto;display:flex;gap:4px}
+.d-cam .zm .btn{width:32px;padding:4px 0}
+.d-snd{position:absolute;bottom:8px;inset-inline-end:8px;background:color-mix(in srgb,var(--panel) 82%,transparent)}
+.d-snd .i-off,.d-snd[data-on="false"] .i-on{display:none}
+.d-snd[data-on="false"] .i-off{display:block}
+.d-snd[data-on="false"]{color:var(--muted)}
+.d-panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+.d-now{padding:12px 16px 4px;flex:1 1 auto;min-height:0;overflow:hidden;display:flex;flex-direction:column}
 .d-now[data-type="work"]{--phase:var(--accent)}
 .d-now[data-type="rest"],.d-now[data-type="prep"]{--phase:var(--pine)}
 .d-now[data-type="fin"]{--phase:var(--t-test)}
-.d-phase{display:inline-block;font-family:var(--display);text-transform:var(--case);letter-spacing:.06em;font-size:1rem;padding:1px 10px;border-radius:99px;background:color-mix(in srgb,var(--phase,var(--muted)) 14%,var(--panel));color:color-mix(in srgb,var(--phase,var(--muted)) 70%,var(--ink))}
-.d-now h3{font-size:clamp(1.9rem,5vw,2.6rem);text-transform:var(--case);margin-top:2px}
-.d-sub{font-weight:600;font-size:1.1rem;margin-top:4px;min-height:1.6em}
-.d-note{color:var(--muted);min-height:1.5em}
-.clock{font-family:var(--display);font-weight:700;font-size:clamp(4.2rem,15vw,6.6rem);line-height:1;margin:6px 0 8px;font-variant-numeric:tabular-nums}
+.d-phase{align-self:flex-start;font-family:var(--display);text-transform:var(--case);letter-spacing:.06em;font-size:.9rem;padding:1px 10px;border-radius:99px;background:color-mix(in srgb,var(--phase,var(--muted)) 14%,var(--panel));color:color-mix(in srgb,var(--phase,var(--muted)) 70%,var(--ink))}
+.d-now h3{font-size:clamp(1.35rem,min(5vw,4.2vh),2.4rem);text-transform:var(--case);margin-top:2px;line-height:1.1}
+.d-sub{font-weight:600;font-size:1.05rem;margin-top:2px;min-height:1.5em}
+.d-note,.d-upnext{color:var(--muted);font-size:.95rem;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+.d-upnext{-webkit-line-clamp:1;margin-top:4px}
+.clock{font-family:var(--display);font-weight:700;font-size:clamp(2.8rem,min(16vw,11vh),7rem);line-height:1;margin:auto 0 6px;padding-top:4px;font-variant-numeric:tabular-nums}
 .clock small{font-size:.32em;font-weight:500;color:var(--muted);margin-inline-start:10px}
-.pbar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--phase,var(--muted)) 22%,var(--panel));overflow:hidden}
+.d-now.nostep .clock,.d-now.nostep .pbar{display:none}
+.pbar{height:8px;border-radius:99px;background:color-mix(in srgb,var(--phase,var(--muted)) 22%,var(--panel));overflow:hidden;flex:none}
 .pbar i{display:block;height:100%;width:0;background:var(--phase,var(--muted));border-radius:99px}
-.d-upnext{margin-top:8px;color:var(--muted);min-height:1.5em}
-.d-ctl{display:flex;flex-wrap:wrap;gap:8px;padding:12px 18px 6px}
-.btn.big{font-size:1.25rem;padding:10px 26px;min-width:150px;font-family:var(--display);text-transform:var(--case);letter-spacing:.04em}
-.btn:disabled{opacity:.45;cursor:default}
-.d-cam{display:flex;flex-wrap:wrap;gap:6px;padding:6px 18px 4px}
-.d-total{padding:8px 18px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between}
-.link{background:none;border:0;padding:0;color:var(--accent);font-weight:600;cursor:pointer;text-decoration:underline}
-.d-side{display:flex;flex-direction:column;gap:16px}
-.d-side.fin #d-review{order:-1;border-color:var(--ink)}
-.queue{list-style:none;margin:8px 0 0;padding:0;max-height:440px;overflow-y:auto}
+/* play controls read left to right in every language, like any media player */
+.d-ctl{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--line);flex:none;direction:ltr}
+[dir="rtl"] .tbtn{direction:rtl}
+.tbtn{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:62px;padding:6px 2px;border:1px solid var(--line);background:var(--panel);border-radius:12px;cursor:pointer;color:var(--ink)}
+.tbtn:hover:not(:disabled){border-color:var(--muted)}
+.tbtn .ico{width:24px;height:24px}
+.lb{font-size:.76rem;font-weight:600;line-height:1.15;text-align:center;overflow-wrap:break-word;hyphens:auto;max-width:100%}
+.tbtn.main{flex:1.8 1 0;flex-direction:row;gap:8px;background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.tbtn.main .ico{width:30px;height:30px;fill:currentColor}
+.tbtn.main .lb{hyphens:none;overflow-wrap:normal;font-family:var(--display);font-size:1.25rem;text-transform:var(--case);letter-spacing:.04em}
+.tbtn.main .i-pause,.tbtn.main[data-run="1"] .i-play{display:none}
+.tbtn.main[data-run="1"] .i-pause{display:block}
+.d-total{padding:0 14px 8px;display:flex;flex-wrap:wrap;gap:2px 14px;align-items:center;justify-content:space-between;flex:none}
+.kbd{display:none}
+@media (hover:hover) and (pointer:fine){.kbd{display:inline}}
+.d-side{display:flex;flex-direction:column;min-height:0;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.side-h{position:sticky;top:-10px;z-index:1;background:var(--panel);display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px 8px 16px;border-bottom:1px solid var(--line)}
+.side-h h3{font-size:1.15rem}
+.pane{display:none;flex-direction:column;padding:10px 16px 14px;overflow-y:auto;min-height:0;flex:1}
+#view-day[data-pane="steps"] #d-steps,#view-day[data-pane="rec"] #d-review{display:flex}
+.queue{list-style:none;margin:4px 0 0;padding:0}
 .queue .qh{font-family:var(--display);text-transform:var(--case);letter-spacing:.06em;color:var(--muted);font-size:.95rem;padding:10px 0 2px}
-.queue button{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;width:100%;text-align:start;background:none;border:0;border-top:1px dashed var(--line);padding:6px 2px;cursor:pointer;align-items:baseline}
+.queue button{display:grid;grid-template-columns:18px minmax(0,1fr) auto;gap:8px;width:100%;text-align:start;background:none;border:0;border-top:1px dashed var(--line);padding:8px 2px;cursor:pointer;align-items:baseline}
 .queue button .mk{width:10px;height:10px;border-radius:50%;border:2px solid var(--line);align-self:center}
 .queue button.done{color:var(--muted)}
 .queue button.done .mk{background:var(--pine);border-color:var(--pine)}
@@ -389,25 +426,96 @@ a.btn.play{color:var(--on-accent)}
 .queue button.cur .mk{border-color:var(--accent);background:var(--accent)}
 .queue .qt{font-variant-numeric:tabular-nums;color:var(--muted);font-size:.9rem;white-space:nowrap}
 .r-sum{margin:6px 0 10px;padding-inline-start:18px;display:flex;flex-direction:column;gap:2px}
-.r-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 14px;margin-top:8px}
+.r-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 14px;margin-top:8px}
 .r-form label{display:flex;flex-direction:column;gap:3px;font-size:.85rem;font-weight:600;color:var(--muted)}
 .r-form label.wide{grid-column:1/-1}
-.r-form input[type=text],.r-form input[type=number]{padding:7px 9px;border:1px solid var(--line);border-radius:6px;background:var(--paper);width:100%;min-width:0;font-variant-numeric:tabular-nums}
+.r-form input[type=text],.r-form input[type=number]{padding:9px;border:1px solid var(--line);border-radius:6px;background:var(--paper);width:100%;min-width:0;font-variant-numeric:tabular-nums}
 .r-form input[type=range]{accent-color:var(--accent);width:100%}
 .r-form output{color:var(--ink);font-family:var(--display);font-size:1.3rem;margin-inline-start:6px}
 .r-act{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:12px}
-@media (max-width:900px){.d-grid{grid-template-columns:minmax(0,1fr)}.stage-slot .stage-box{aspect-ratio:4/3;max-height:42vh}}
+.d-scrim{position:fixed;inset:0;z-index:40;background:rgba(0,0,0,.4)}
+/* the page itself stays put while a day is open */
+html.day-mode body{height:100vh;height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+html.day-mode .nav{flex:none}
+html.day-mode #view-day{flex:1 1 auto;min-height:0;width:100%;display:flex;flex-direction:column;padding-bottom:10px}
+html.day-mode .d-grid{flex:1 1 auto;min-height:0}
+/* wide screens: model | timer and controls | steps or record, all side by side */
+@media (min-width:1100px){
+  .d-grid{grid-template-columns:minmax(0,1.25fr) minmax(340px,1fr) minmax(320px,.9fr);grid-template-rows:minmax(0,1fr)}
+  .clock{font-size:clamp(4rem,min(8vw,17vh),10rem)}
+  #view-day:not([data-pane="rec"]) #d-steps{display:flex}
+  .side-h .x{display:none}
+  .d-scrim{display:none}
+}
+/* tablets and phones: steps and record open as a panel over the screen */
+@media (max-width:1099.98px){
+  .d-side{position:fixed;z-index:41;top:0;bottom:0;inset-inline-end:0;width:min(440px,92vw);border-radius:0;box-shadow:0 0 40px -10px rgba(0,0,0,.4)}
+  #view-day:not([data-pane]) .d-side{display:none}
+  .d-grid{grid-template-columns:minmax(0,1.1fr) minmax(300px,1fr);grid-template-rows:minmax(0,1fr)}
+}
+/* phones and tablets held upright: model on top, timer under it, controls at the bottom */
+@media (max-width:1099.98px) and (orientation:portrait),(max-width:540px){
+  .d-grid{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(110px,1fr) auto;gap:8px}
+  .d-side{top:auto;inset-inline:0;width:auto;max-height:86%;border-radius:16px 16px 0 0}
+  .tbtn.main{flex-direction:column;gap:2px}
+}
+@media (max-width:699.98px) and (orientation:portrait),(max-width:540px){
+  #view-day{padding:0 8px}
+  .d-tabs .lb2{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .d-tabs .btn{width:42px;padding:0;justify-content:center}
+  .d-head{padding:6px 0}
+  .d-now{padding:8px 12px 2px}
+  .d-ctl{padding:6px}
+  .d-total{padding:0 12px 6px}
+  .kbd{display:none!important}
+  .tbtn.main .ico{width:26px;height:26px}
+  .tbtn.main .lb{font-size:1rem}
+}
+@media (max-width:699.98px) and (max-height:720px) and (orientation:portrait){
+  .d-note{display:none}
+  .d-now h3{font-size:1.3rem}
+  .clock{font-size:clamp(2.6rem,10vh,4.4rem)}
+  .tbtn{min-height:56px}
+  .lb{font-size:.7rem}
+}
+/* short screens (phone on its side, small laptop windows): drop the extra lines */
+@media (max-height:520px){
+  .d-note,.d-upnext,.d-sub{display:none}
+  .d-head{padding:4px 0}
+  .tbtn{min-height:52px}
+  .d-title p{display:none}
+  .banner{padding:3px 8px;margin-bottom:4px}
+}
+/* very short or zoomed-in screens: let the page scroll again rather than hide anything */
+@media (max-height:340px){
+  html.day-mode body{height:auto;overflow:visible;display:block}
+  html.day-mode .d-grid{grid-template-rows:300px auto}
+}
 </style>
-<main id="view-day" class="wrap" hidden>
+<main id="view-day" hidden>
   <div class="d-head">
-    <div><span class="pill" id="d-pill"></span><span class="small num" id="d-meta"></span><h2 id="d-name"></h2></div>
-    <div class="d-nav"><a class="btn" id="d-prev" href="#plan">Previous day</a><a class="btn" id="d-next" href="#plan">Next day</a></div>
+    <a class="btn ib" id="d-prev" href="#plan" aria-label="Previous day" title="Previous day"><svg class="ico flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg></a>
+    <div class="d-title"><h2 id="d-name"></h2><p><span class="pill" id="d-pill"></span><span class="small num" id="d-meta"></span></p></div>
+    <a class="btn ib" id="d-next" href="#plan" aria-label="Next day" title="Next day"><svg class="ico flip" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18l6-6-6-6"/></svg></a>
+    <div class="d-tabs">
+      <button class="btn" type="button" id="t-steps" data-pane="steps" aria-controls="d-steps" aria-pressed="false" title="Today's steps"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1"/><circle cx="4.5" cy="12" r="1"/><circle cx="4.5" cy="18" r="1"/></svg><span class="lb2">Exercises</span></button>
+      <button class="btn" type="button" id="t-rec" data-pane="rec" aria-controls="d-review" aria-pressed="false" title="Record this day"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg><span class="lb2">Record</span></button>
+    </div>
   </div>
   <div class="banner" id="d-resume" hidden><span id="d-resume-t"></span><div><button class="btn play" type="button" id="d-resume-go">Continue from there</button><button class="btn" type="button" id="d-resume-no">Start over</button></div></div>
   <div class="banner ok" id="d-rec" hidden><span id="d-rec-t"></span></div>
   <div class="d-grid">
-    <div class="d-main">
+    <div class="d-stage">
       <div class="stage-slot" id="day-stage"></div>
+      <div class="d-cam" role="group" aria-label="Camera">
+        <button class="btn" type="button" data-view="best">Best angle</button>
+        <button class="btn" type="button" data-view="side">Side</button>
+        <button class="btn" type="button" data-view="front">Front</button>
+        <span class="zm"><button class="btn" type="button" data-zoom="0.87" aria-label="Zoom in"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button><button class="btn" type="button" data-zoom="1.15" aria-label="Zoom out"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button></span>
+      </div>
+      <button class="btn ib d-snd" type="button" id="p-sound" data-on="true" aria-label="Beeps on" title="Beeps on"><svg class="ico i-on" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg><svg class="ico i-off" viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H3v6h3l5 4z"/><path d="M16 9l6 6M22 9l-6 6"/></svg></button>
+    </div>
+    <div class="d-panel">
       <div class="d-now" id="p-now" data-type="prep" aria-live="off">
         <p class="d-phase num" id="p-phase"></p>
         <h3 id="p-name"></h3>
@@ -418,30 +526,22 @@ a.btn.play{color:var(--on-accent)}
         <p class="d-upnext" id="p-next"></p>
       </div>
       <div class="d-ctl">
-        <button class="btn play big" type="button" id="p-main">Start</button>
-        <button class="btn" type="button" id="p-restart">Restart this step</button>
-        <button class="btn" type="button" id="p-back">Back one step</button>
-        <button class="btn" type="button" id="p-skip">Next</button>
-        <button class="btn" type="button" id="p-plus" hidden>+15 s rest</button>
-        <button class="btn" type="button" id="p-sound" aria-pressed="true">Beeps on</button>
+        <button class="tbtn" type="button" id="p-back"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 20L9 12l10-8z"/><path d="M5 19V5"/></svg><span class="lb">Back one step</span></button>
+        <button class="tbtn" type="button" id="p-restart"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="lb">Restart this step</span></button>
+        <button class="tbtn main" type="button" id="p-main" data-run="0"><svg class="ico i-play" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4l13 8-13 8z"/></svg><svg class="ico i-pause" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg><span class="lb">Start</span></button>
+        <button class="tbtn" type="button" id="p-skip"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8z"/><path d="M19 5v14"/></svg><span class="lb">Next</span></button>
+        <button class="tbtn" type="button" id="p-plus" hidden><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M10 2h4"/></svg><span class="lb">+15 s rest</span></button>
       </div>
-      <div class="d-cam" role="group" aria-label="Camera">
-        <button class="btn" type="button" data-view="best">Best angle</button>
-        <button class="btn" type="button" data-view="side">Side</button>
-        <button class="btn" type="button" data-view="front">Front</button>
-        <button class="btn" type="button" data-zoom="0.87" aria-label="Zoom in"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-        <button class="btn" type="button" data-zoom="1.15" aria-label="Zoom out"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14"/></svg></button>
-      </div>
-      <div class="d-total small num"><span id="p-total"></span><button class="link" type="button" id="p-reset">Restart the whole session</button></div>
+      <div class="d-total small num"><span id="p-total"></span><span class="kbd">Keys: Space starts or pauses, arrows change the step.</span><button class="link" type="button" id="p-reset">Restart the whole session</button></div>
     </div>
-    <aside class="d-side" id="d-side">
-      <div class="card">
-        <h3>Today's steps</h3>
+    <aside class="d-side" id="d-side" aria-label="Today's steps and record">
+      <div class="pane" id="d-steps" role="region" aria-labelledby="h-steps">
+        <div class="side-h" style="margin:-10px -16px 6px"><h3 id="h-steps">Today's steps</h3><button class="btn ib x" type="button" data-close aria-label="Close" title="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <p class="small">Tap a step to jump to it.</p>
         <ol class="queue" id="p-queue"></ol>
       </div>
-      <div class="card" id="d-review">
-        <h3>Record this day</h3>
+      <div class="pane" id="d-review" role="region" aria-labelledby="h-rec">
+        <div class="side-h" style="margin:-10px -16px 6px"><h3 id="h-rec">Record this day</h3><button class="btn ib x" type="button" data-close aria-label="Close" title="Close"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
         <p class="small" id="r-sum-h">Finish the session, or fill this in by hand. Saving marks the day done.</p>
         <ul class="r-sum" id="r-sum"></ul>
         <div class="r-form">
@@ -459,6 +559,7 @@ a.btn.play{color:var(--on-accent)}
         <p class="small" style="margin-top:10px" data-sync></p>
       </div>
     </aside>
+    <div class="d-scrim" id="d-scrim" hidden></div>
   </div>
 </main>
 
@@ -1167,6 +1268,7 @@ var player=(function(){
   function beep(f,d){if(!soundOn||!actx)return;try{var o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;o.frequency.value=f;o.connect(g);g.connect(actx.destination);g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.22,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.start(t);o.stop(t+d+0.03);}catch(e){}}
   function lock(on){try{if(on){if(navigator.wakeLock&&!wake)navigator.wakeLock.request('screen').then(function(l){wake=l;},function(){});}else if(wake){wake.release();wake=null;}}catch(e){wake=null;}}
   function cur(){return st.steps[st.idx];}
+  function lb(b,x){b.querySelector('.lb').textContent=x;}
   function elapsed(){return st.el+(st.running?(performance.now()-st.mark)/1000:0);}
   function clock(){if(!st||st.fin||!st.steps.length)return null;var e=elapsed();return cur().half?e*0.5:e;}
   function persist(){if(!st||!st.started||st.fin)return;st.saved=performance.now();save('run',{g:st.g,idx:st.idx,el:st.el,total:st.total,res:st.res,ts:Date.now()});}
@@ -1191,17 +1293,17 @@ var player=(function(){
   function paint(){
     var now=$('p-now'),main=$('p-main');
     if(!st.steps.length){
-      now.setAttribute('data-type','fin');$('p-phase').textContent=t('No timer today');$('p-name').textContent=t('Review your test');
+      now.classList.add('nostep');now.setAttribute('data-type','fin');$('p-phase').textContent=t('No timer today');$('p-name').textContent=t('Review your test');
       $('p-sub').textContent=t('Enter yesterday\'s results below if you have not yet.');$('p-note').textContent=t('Then open the dashboard, update your weight in the food calculator, and take an easy 30-minute walk.');
       $('p-clock').textContent='–';$('p-bar').style.width='0%';$('p-next').textContent='';$('p-total').textContent='';
       ['p-main','p-restart','p-back','p-skip','p-plus','p-reset'].forEach(function(id){$(id).hidden=true;});return;
     }
-    ['p-main','p-restart','p-back','p-skip','p-reset'].forEach(function(id){$(id).hidden=false;});
+    now.classList.remove('nostep');['p-main','p-restart','p-back','p-skip','p-reset'].forEach(function(id){$(id).hidden=false;});
     if(st.fin){
       now.setAttribute('data-type','fin');$('p-phase').textContent=t('Day {n} complete',{n:st.g});$('p-name').textContent=t('Session done');
       $('p-sub').textContent=t('Total time {x}.',{x:fmt(st.total)});$('p-note').textContent=t('Add your effort, weight and steps in “Record this day”, then save.');
       $('p-clock').textContent=fmt(st.total);$('p-bar').style.width='100%';$('p-next').textContent='';$('p-total').textContent='';
-      main.disabled=true;main.textContent=t('Done');$('p-restart').disabled=true;$('p-skip').disabled=true;$('p-back').disabled=true;$('p-plus').hidden=true;return;
+      main.disabled=true;lb(main,t('Done'));main.setAttribute('data-run','0');$('p-restart').disabled=true;$('p-skip').disabled=true;$('p-back').disabled=true;$('p-plus').hidden=true;return;
     }
     var s=cur(),nw=nextWork(st.idx);
     now.setAttribute('data-type',s.type);
@@ -1209,9 +1311,9 @@ var player=(function(){
     $('p-name').textContent=nameOf(s);
     $('p-note').textContent=s.type==='work'?s.note:(s.type==='rest'&&!s.active?t('Up next: {x}',{x:title(s.next||s.ex)}):'');
     $('p-next').textContent=s.type==='work'?(nw?t('Then: {x}',{x:(nw.name||title(nw.ex))+(nw.target?' · '+nw.target:'')}):t('Then: finished')):(s.type==='prep'?t('Follow the figure when the timer ends.'):'');
-    main.disabled=false;main.textContent=t(st.running?'Pause':(st.started?'Continue':'Start'));
+    main.disabled=false;lb(main,t(st.running?'Pause':(st.started?'Continue':'Start')));main.setAttribute('data-run',st.running?'1':'0');
     $('p-restart').disabled=false;$('p-skip').disabled=false;$('p-back').disabled=st.idx===0;
-    $('p-skip').textContent=t(s.open?'Done':(s.type==='work'?'Finish set early':'Skip'));
+    lb($('p-skip'),t(s.open?'Done':(s.type==='work'?'Finish set early':'Skip')));
     $('p-plus').hidden=s.type==='work';
     paintClock();
   }
@@ -1226,7 +1328,7 @@ var player=(function(){
     });
     $('p-queue').innerHTML=h||'<li class="small">'+t('Nothing to time today.')+'</li>';
     var c=$('p-queue').querySelector('.cur');
-    if(c){var q=$('p-queue');q.scrollTop=Math.max(0,c.offsetTop-q.offsetTop-80);}
+    if(c){var q=$('d-steps');if(q.clientHeight)q.scrollTop+=c.getBoundingClientRect().top-q.getBoundingClientRect().top-90;}
   }
   function showStep(){var s=cur();viewer.load(s.ex);var n=st.steps[st.idx+1];if(n&&n.ex!==s.ex)viewer.preload(n.ex);paint();paintQueue();}
   function result(s,auto){
@@ -1277,8 +1379,8 @@ var player=(function(){
     beep(880,0.18);setTimeout(function(){beep(1175,0.3);},220);
     fillReview();paintSummary(list);
     $('r-sum-h').textContent=t('Session done in {x}. This is what the timer logged:',{x:fmt(st.total)});
-    $('d-side').classList.add('fin');paint();paintQueue();paintRecorded();
-    if(window.matchMedia('(max-width:900px)').matches)$('d-review').scrollIntoView({block:'start',behavior:'smooth'});
+    paint();paintQueue();paintRecorded();
+    setPane('rec');
   }
   function paintRecorded(){
     var d=S.days[st.g],el=$('d-rec');
@@ -1314,7 +1416,7 @@ var player=(function(){
     $('d-meta').textContent=t('Day {n} of 84',{n:g})+' · '+t('week {n}',{n:I.b*4+I.w+1})+' · '+t('block {n}',{n:I.b+1})+(D.steps.length?' · '+t('about {n} min',{n:Math.round(D.est/60)}):'');
     $('d-name').textContent=D.name;
     var p=$('d-prev'),n=$('d-next');p.hidden=g<=1;n.hidden=g>=84;p.href='#day-'+(g-1);n.href='#day-'+(g+1);
-    $('d-side').classList.remove('fin');
+    setPane(null);
     var run=load('run',null),rb=$('d-resume');
     if(run&&run.g===g&&run.idx<D.steps.length&&(run.idx>0||run.el>5)){
       var s=D.steps[run.idx];
@@ -1336,14 +1438,46 @@ var player=(function(){
   $('p-back').addEventListener('click',function(){if(!st||st.fin||st.idx===0)return;st.res[st.idx]=null;st.res[st.idx-1]=null;go(st.idx-1,false);});
   $('p-skip').addEventListener('click',function(){if(!st||st.fin)return;unlock();if(!st.started){st.started=true;}complete(false);});
   $('p-plus').addEventListener('click',function(){if(!st||st.fin)return;var s=cur();if(s.type!=='work'&&s.dur!==null){s.dur+=15;st.est+=15;st.lastSec=-1;paint();}});
-  $('p-sound').addEventListener('click',function(){soundOn=!soundOn;save('sound',soundOn);this.setAttribute('aria-pressed',String(soundOn));this.textContent=t(soundOn?'Beeps on':'Beeps off');if(soundOn)unlock();});
-  $('p-sound').setAttribute('aria-pressed',String(soundOn));$('p-sound').textContent=t(soundOn?'Beeps on':'Beeps off');
+  function paintSound(){var b=$('p-sound'),x=t(soundOn?'Beeps on':'Beeps off');b.setAttribute('data-on',String(soundOn));b.setAttribute('aria-label',x);b.title=x;}
+  $('p-sound').addEventListener('click',function(){soundOn=!soundOn;save('sound',soundOn);paintSound();if(soundOn)unlock();});
+  paintSound();
+  /* steps / record panel: beside the timer on wide screens, over it on phones and tablets */
+  var wide=window.matchMedia('(min-width:1100px)'),opener=null;
+  function setPane(p,focus){
+    var v=$('view-day'),was=v.getAttribute('data-pane');
+    if(p)v.setAttribute('data-pane',p);else v.removeAttribute('data-pane');
+    var shown=p||(wide.matches?'steps':null);
+    $('t-steps').setAttribute('aria-pressed',String(shown==='steps'));$('t-rec').setAttribute('aria-pressed',String(shown==='rec'));
+    $('d-scrim').hidden=!p||wide.matches;
+    if(!wide.matches){
+      if(p&&focus){opener=document.activeElement;var x=$(p==='rec'?'d-review':'d-steps').querySelector('[data-close]');if(x)x.focus();}
+      else if(!p&&was&&opener&&opener.focus){opener.focus();opener=null;}
+    }
+  }
+  function sheetOpen(){return !wide.matches&&$('view-day').hasAttribute('data-pane');}
+  ['t-steps','t-rec'].forEach(function(id){$(id).addEventListener('click',function(){var p=this.getAttribute('data-pane'),cur=$('view-day').getAttribute('data-pane');
+    if(wide.matches)setPane(p==='steps'?null:p);else setPane(cur===p?null:p,true);});});
+  $('d-side').addEventListener('click',function(ev){if(ev.target.closest('[data-close]'))setPane(null);});
+  $('d-scrim').addEventListener('click',function(){setPane(null);});
+  if(wide.addEventListener)wide.addEventListener('change',function(){setPane($('view-day').getAttribute('data-pane'));});
+  /* keyboard: Space starts or pauses, arrows move a step, Escape closes the panel */
+  document.addEventListener('keydown',function(ev){
+    if(!st||$('view-day').hidden||ev.altKey||ev.ctrlKey||ev.metaKey)return;
+    if(ev.key==='Escape'&&sheetOpen()){setPane(null);ev.preventDefault();return;}
+    var tg=ev.target,tag=tg&&tg.tagName;
+    if(sheetOpen()||(tg&&tg.closest&&tg.closest('input,textarea,select,button,a,canvas,summary,[contenteditable]')))return;
+    var k=ev.key,b=null;
+    if(k===' '||k==='Spacebar')b='p-main';
+    else if(k==='ArrowRight')b='p-skip';
+    else if(k==='ArrowLeft')b='p-back';
+    if(b){var el=$(b);if(!el.hidden&&!el.disabled)el.click();ev.preventDefault();}
+  });
   $('p-reset').addEventListener('click',function(){
     if(!st)return;var b=this,n=Date.now();
     if(n-confirmAt<4000){confirmAt=0;b.textContent=t('Restart the whole session');save('run',null);open(st.g);return;}
     confirmAt=n;b.textContent=t('Tap again to restart from step 1');setTimeout(function(){if(confirmAt===n){confirmAt=0;b.textContent=t('Restart the whole session');}},4000);
   });
-  $('p-queue').addEventListener('click',function(ev){var b=ev.target.closest('[data-step]');if(!b||!st||st.fin)return;var i=+b.getAttribute('data-step');for(var j=i;j<st.steps.length;j++)st.res[j]=null;go(i,false);});
+  $('p-queue').addEventListener('click',function(ev){var b=ev.target.closest('[data-step]');if(!b||!st||st.fin)return;var i=+b.getAttribute('data-step');for(var j=i;j<st.steps.length;j++)st.res[j]=null;go(i,false);if(!wide.matches)setPane(null);});
   $('d-resume-go').addEventListener('click',function(){var run=load('run',null);if(!st||!run||run.g!==st.g)return;st.idx=Math.min(run.idx,st.steps.length-1);st.el=run.el||0;st.total=run.total||0;st.res=run.res||[];st.started=true;showStep();start();});
   $('d-resume-no').addEventListener('click',function(){save('run',null);$('d-resume').hidden=true;});
   $('r-effort').addEventListener('input',function(){$('r-effort-o').textContent=this.value;});
@@ -1535,6 +1669,7 @@ function route(){
   if(g>=1&&g<=84)v='day';else if(h==='dashboard')v='dash';
   if(view==='day'&&player.active())player.leave();
   view=v;
+  document.documentElement.classList.toggle('day-mode',v==='day');
   $('view-plan').hidden=v!=='plan';$('view-day').hidden=v!=='day';$('view-dash').hidden=v!=='dash';
   var links=document.querySelectorAll('[data-nav]');
   for(var i=0;i<links.length;i++){if(links[i].getAttribute('data-nav')===v)links[i].setAttribute('aria-current','page');else links[i].removeAttribute('aria-current');}
