@@ -554,5 +554,7 @@
  "Your starting numbers": "Vos chiffres de départ",
  "Height": "Taille",
  "Start weight": "Poids de départ",
- "Plank": "Gainage"
+ "Plank": "Gainage",
+ "Change camera angle": "Changer l'angle de la caméra",
+ "Camera angle: {x}": "Angle de la caméra : {x}"
 }

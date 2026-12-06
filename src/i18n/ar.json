@@ -563,5 +563,7 @@
  "Your starting numbers": "أرقامك عند البداية",
  "Height": "الطول",
  "Start weight": "وزن البداية",
- "Plank": "بلانك"
+ "Plank": "بلانك",
+ "Change camera angle": "غيّر زاوية الكاميرا",
+ "Camera angle: {x}": "زاوية الكاميرا: {x}"
 }
