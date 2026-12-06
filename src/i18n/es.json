@@ -547,5 +547,10 @@
  "Effort": "Esfuerzo",
  "Weight": "Peso",
  "Steps": "Pasos",
- "Note": "Nota"
+ "Note": "Nota",
+ "Exercises": "Ejercicios",
+ "Record": "Registrar",
+ "Close": "Cerrar",
+ "Keys: Space starts or pauses, arrows change the step.": "Teclas: Espacio inicia o pausa, las flechas cambian de paso.",
+ "Today's steps and record": "Pasos de hoy y registro"
 }

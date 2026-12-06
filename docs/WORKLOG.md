@@ -31,3 +31,8 @@ All work was done in one chat on 5 December 2026.
 
 20. Found a GitHub repository named `Mostafa-Clique/Training-Helper` (a README only) and laid the work out for it on a local branch. **Nothing was committed or pushed.** The user then asked for this zip instead.
 21. Assembled this package.
+
+## Request 4: one-screen workout view
+
+22. **Made the day page a single screen** on phones, tablets, laptops and the installed app: the page no longer scrolls while a day is open. Wide screens show the model, the timer with its controls, and the step list (or the record form) side by side. Narrower screens show the model above the timer; the step list and the record form open as a panel from the **Exercises** and **Record** buttons in the header, and the record panel opens by itself when the session ends.
+23. **Rebuilt the controls as one row** of large buttons with icons and short labels: Back, Restart step, Start/Pause, Next, +15 s. They read left to right in every language, like a media player. Camera buttons and the beeps toggle sit on the model. On a keyboard, Space starts or pauses and the arrow keys move a step. Very short or zoomed-in windows fall back to normal scrolling so nothing is hidden.

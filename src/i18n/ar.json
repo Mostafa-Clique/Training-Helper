@@ -556,5 +556,10 @@
  "Effort": "الجهد",
  "Weight": "الوزن",
  "Steps": "الخطوات",
- "Note": "ملاحظة"
+ "Note": "ملاحظة",
+ "Exercises": "التمارين",
+ "Record": "سجّل",
+ "Close": "إغلاق",
+ "Keys: Space starts or pauses, arrows change the step.": "المفاتيح: المسافة للبدء أو الإيقاف المؤقت، والأسهم لتغيير الخطوة.",
+ "Today's steps and record": "خطوات اليوم والتسجيل"
 }

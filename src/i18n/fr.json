@@ -547,5 +547,10 @@
  "Effort": "Effort",
  "Weight": "Poids",
  "Steps": "Pas",
- "Note": "Note"
+ "Note": "Note",
+ "Exercises": "Exercices",
+ "Record": "Noter",
+ "Close": "Fermer",
+ "Keys: Space starts or pauses, arrows change the step.": "Touches : Espace lance ou met en pause, les flèches changent d'étape.",
+ "Today's steps and record": "Étapes du jour et enregistrement"
 }
