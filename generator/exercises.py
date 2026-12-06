@@ -501,36 +501,84 @@ def walkout(t, T=7.6):
 
 
 THRUST_HZ = 0.40
+BUMP = 0.16
 THRUST_TOE_Z = THRUST_HZ - (plank_base(PUSH_TOP)[1])
+
+
+def _hands_down(p, w, hand_x, hand_z):
+    """Arms go from hanging (w=0) to palms flat on the floor (w=1). A floor target the arm cannot
+    reach yet is pulled in along the line from the shoulder, so the hands reach down instead of
+    stopping short in mid-air, and they land only once the body is low enough."""
+    reach = 0.97 * (UPPER + FORE)
+    for k, s in SIDES:
+        sh = shoulder_pos(p, s)
+        F = v(s * hand_x, HAND_Y, hand_z)
+        d = F - sh
+        n = float(np.linalg.norm(d))
+        plant = ss((1.3 * reach - n) / (0.3 * reach))   # palm turns flat as the floor comes in reach
+        if n > reach:
+            F = sh + d * (reach / n)
+        F = F + v(0, 0.17 * (1 - plant), 0)              # fingers that still point down stay above the floor
+        hangp = sh + v(0.05 * s, -0.53, 0.03)
+        tgt = hangp + (F - hangp) * w
+        p['arm' + k] = {'t': ('world', tgt), 'pole': ('world', v(s * 0.6, 0.2, -0.75)),
+                        'end': ('mix', w * plant, FLAT_HAND(s))}
+    return p
 
 
 def squat_thrust(t, T=4.6):
     A = _stand_pose()
     B = _fold_pose((0, 0.45, -0.20), 65, 15, 0.22, THRUST_HZ)
     C, _ = _plank_pose(THRUST_TOE_Z, 0.22, THRUST_HZ)
+    knee_fwd = ('world', v(0, 0.25, 1))
+    for P in (A, B):
+        for k, s in SIDES:
+            P['leg' + k]['pole'] = knee_fwd
     if t < 0.25:
         return A
-    if t < 1.05:
-        return blend(A, B, ss((t - 0.25) / 0.8))
-    if t < 3.3:
-        if t < 1.9:
-            s = (t - 1.05) / 0.85
-        elif t < 2.4:
-            s = 1.0
-        else:
-            s = 1 - (t - 2.4) / 0.9
-        p = blend(B, C, ss(s))
-        p['pelvis_pos'] = p['pelvis_pos'] + v(0, 0.07 * 4 * ss(s) * (1 - ss(s)), 0)
-        for k, sd, (a, b) in (('R', -1, (0.0, 0.55)), ('L', 1, (0.45, 1.0))):
-            u = ss((s - a) / (b - a))
-            lift = 4 * u * (1 - u)
-            p0, p1 = v(sd * 0.10, ANKLE_H, 0), v(sd * 0.10, ANKLE_TUCK, THRUST_TOE_Z)
-            p['leg' + k] = {'t': ('world', p0 + (p1 - p0) * u + v(0, 0.14 * lift, 0)),
-                            'end': slerpR(flat(), TUCK_R, u)}
-        return p
-    if t < 4.2:
-        return blend(B, A, ss((t - 3.3) / 0.9))
-    return A
+    if t < 1.05 or t >= 3.3:
+        u = ss((t - 0.25) / 0.8) if t < 1.05 else 1 - ss((t - 3.3) / 0.9)
+        if u <= 0:
+            return A
+        p = blend(A, B, u)
+        return _hands_down(p, ss(min(1.0, u / 0.85)), 0.22, THRUST_HZ)
+    # squat -> step back one foot, then the other -> plank -> step in again (reverse order)
+    if t < 1.9:
+        s = (t - 1.05) / 0.85
+    elif t < 2.4:
+        s = 1.0
+    else:
+        s = 1 - (t - 2.4) / 0.9
+    s = min(1.0, max(0.0, s))
+    p = blend(B, C, ss(s))
+    p['pelvis_pos'] = p['pelvis_pos'] + v(0, BUMP * 4 * ss(s) * (1 - ss(s)), 0)
+    for k, sd, (a, b) in (('R', -1, (0.0, 0.55)), ('L', 1, (0.45, 1.0))):
+        u = ss((s - a) / (b - a))
+        lift = 4 * u * (1 - u)
+        p0, p1 = v(sd * 0.10, ANKLE_H, 0), v(sd * 0.10, ANKLE_TUCK, THRUST_TOE_Z)
+        q = ss((u - 0.9) / 0.1)      # the knee keeps pointing forward until the foot is well back
+        p['leg' + k] = {'t': ('world', p0 + (p1 - p0) * u + v(0, 0.08 * lift, 0)),
+                        'end': slerpR(flat(), TUCK_R, u), 'pole': ('world', v(0, 0.25 - 1.25 * q, 1 - 0.7 * q))}
+    # hips ride up while the feet pass under them; tip the trunk forward just enough that the
+    # shoulders stay within arm's reach of the planted hands
+    reach = 0.985 * (UPPER + FORE)
+    H = v(0.22, HAND_Y, THRUST_HZ)
+    R0 = p['pelvis_R']
+
+    def far(a):
+        p['pelvis_R'] = euler(a) @ R0
+        return float(np.linalg.norm(H - shoulder_pos(p, 1))) - reach
+
+    lo, hi = 0.0, 45.0
+    if far(lo) > 0:
+        for _ in range(30):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if far(mid) > 0 else (lo, mid)
+    far(hi if far(lo) > 0 else lo)
+    for k, sd in SIDES:
+        p['arm' + k] = {'t': ('world', v(sd * 0.22, HAND_Y, THRUST_HZ)), 'pole': ('world', v(sd * 0.6, 0.2, -0.75)),
+                        'end': FLAT_HAND(sd)}
+    return p
 
 
 # slug -> (title, duration, function, props [(kind, translation, yaw)], camera azimuth)

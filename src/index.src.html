@@ -162,6 +162,14 @@ section.wrap{padding-top:var(--s7)}
 .btn:hover{border-color:var(--muted)}
 .btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
 .btn.play{background:var(--accent);border-color:var(--accent);color:var(--on-accent);font-weight:600;min-width:74px}
+.vnav{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
+.vnav .btn{min-width:0;min-height:44px;padding:4px 10px}
+#b-prev{justify-content:flex-start}
+#b-next{justify-content:flex-end}
+.vnav .ico{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+[dir="rtl"] .vnav .ico{transform:scaleX(-1)}
+.vnav-n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.92rem}
+.vnav-pos{font-size:.9rem;color:var(--muted);white-space:nowrap}
 .vinfo{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px}
 .vinfo h3{font-size:1.7rem;text-transform:var(--case)}
 .vinfo .mus{font-size:.9rem;color:var(--pine);font-weight:600}
@@ -237,6 +245,11 @@ section.wrap{padding-top:var(--s7)}
         <button class="btn play" id="b-play" type="button">Pause</button>
         <input type="range" id="scrub" min="0" max="1000" value="0" aria-label="Position in the movement">
         <button class="btn" id="b-slow" type="button" aria-pressed="false">Half speed</button>
+      </div>
+      <div class="vnav" role="group" aria-label="Switch movement">
+        <button class="btn" id="b-prev" type="button" data-nav="-1"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg><span class="vnav-n" id="v-prev"></span></button>
+        <span class="vnav-pos num" id="v-pos" aria-live="polite"></span>
+        <button class="btn" id="b-next" type="button" data-nav="1"><span class="vnav-n" id="v-next"></span><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
       </div>
       <div class="vinfo">
         <h3 id="v-name"></h3>
@@ -913,8 +926,21 @@ function showInfo(slug){
   $('v-mus').textContent=t(e.mus);
   $('v-cues').innerHTML=e.cues.map(function(c){return '<li>'+esc(t(c))+'</li>';}).join('');
   $('v-alt').textContent=t(e.alt);
+  paintNav(slug);
+}
+/* previous / next arrows under the model: step through all movements in library order, wrapping round */
+function navSlug(slug,d){var i=-1;for(var j=0;j<MANIFEST.length;j++)if(MANIFEST[j].slug===slug)i=j;var n=MANIFEST.length;return MANIFEST[((i+d)%n+n)%n].slug;}
+function paintNav(slug){
+  var i=0;for(var j=0;j<MANIFEST.length;j++)if(MANIFEST[j].slug===slug)i=j;
+  var pv=navSlug(slug,-1),nx=navSlug(slug,1);
+  $('v-prev').textContent=title(pv);$('v-next').textContent=title(nx);
+  $('b-prev').setAttribute('aria-label',t('Previous movement: {x}',{x:title(pv)}));
+  $('b-next').setAttribute('aria-label',t('Next movement: {x}',{x:title(nx)}));
+  $('v-pos').textContent=t('{i} of {n}',{i:i+1,n:MANIFEST.length});
 }
 document.addEventListener('click',function(ev){
+  var nb=ev.target.closest('[data-nav]');
+  if(nb){current=navSlug(current,+nb.getAttribute('data-nav'));markCurrent();showInfo(current);viewer.load(current);return;}
   var t=ev.target.closest('[data-ex],[data-b],[data-day]');
   if(!t) return;
   if(t.hasAttribute('data-ex')){

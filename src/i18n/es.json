@@ -556,5 +556,9 @@
  "Start weight": "Peso inicial",
  "Plank": "Plancha",
  "Change camera angle": "Cambiar el ángulo de la cámara",
- "Camera angle: {x}": "Ángulo de la cámara: {x}"
+ "Camera angle: {x}": "Ángulo de la cámara: {x}",
+ "Switch movement": "Cambiar de movimiento",
+ "Previous movement: {x}": "Movimiento anterior: {x}",
+ "Next movement: {x}": "Movimiento siguiente: {x}",
+ "{i} of {n}": "{i} de {n}"
 }

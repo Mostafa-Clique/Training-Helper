@@ -565,5 +565,9 @@
  "Start weight": "وزن البداية",
  "Plank": "بلانك",
  "Change camera angle": "غيّر زاوية الكاميرا",
- "Camera angle: {x}": "زاوية الكاميرا: {x}"
+ "Camera angle: {x}": "زاوية الكاميرا: {x}",
+ "Switch movement": "تبديل الحركة",
+ "Previous movement: {x}": "الحركة السابقة: {x}",
+ "Next movement: {x}": "الحركة التالية: {x}",
+ "{i} of {n}": "{i} من {n}"
 }
