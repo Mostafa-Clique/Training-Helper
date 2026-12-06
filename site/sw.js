@@ -1,6 +1,6 @@
 /* Offline cache for the standalone site. Pages: network first, so updates show up when online.
    Models and icons: cache first, since they rarely change. Bump VERSION to drop old caches. */
-const VERSION = 'th-v3';
+const VERSION = 'th-v4';
 const CORE = ['./', 'index.html', 'app.webmanifest', 'icon-192.png', 'icon-512.png'];
 const MODELS = ['arm-circles','bird-dog','cat-cow','chair-squat','dead-bug','glute-bridge','good-morning',
   'incline-pushup','knee-pushup','march','mountain-climber','plank','pushup','reverse-lunge','shadow-boxing',
