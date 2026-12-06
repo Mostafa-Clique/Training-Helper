@@ -1,10 +1,6 @@
 {
  "@about": "Translations keyed by the English text shown on the page. Missing keys fall back to English. Keep {placeholders} and HTML tags.",
  "12 weeks. <span>30 minutes.</span> No kit.": "12 أسبوعًا. <span>30 دقيقة.</span> بلا أدوات.",
- "<b>172</b> cm": "<b>172</b> سم",
- "start <b>112</b> kg": "البداية <b>112</b> كجم",
- "<b>5</b> push-ups": "<b>5</b> ضغطات",
- "<b>25 s</b> plank": "<b>25 ث</b> بلانك",
  "<b>Start</b>Day 0": "<b>البداية</b>اليوم 0",
  "<b>Checkpoint 1</b>Day 27": "<b>نقطة التقييم 1</b>اليوم 27",
  "<b>Checkpoint 2</b>Day 55": "<b>نقطة التقييم 2</b>اليوم 55",
@@ -561,5 +557,11 @@
  "Record": "سجّل",
  "Close": "إغلاق",
  "Keys: Space starts or pauses, arrows change the step.": "المفاتيح: المسافة للبدء أو الإيقاف المؤقت، والأسهم لتغيير الخطوة.",
- "Today's steps and record": "خطوات اليوم والتسجيل"
+ "Today's steps and record": "خطوات اليوم والتسجيل",
+ "Skip to content": "انتقل إلى المحتوى",
+ "Up next": "التالي",
+ "Your starting numbers": "أرقامك عند البداية",
+ "Height": "الطول",
+ "Start weight": "وزن البداية",
+ "Plank": "بلانك"
 }

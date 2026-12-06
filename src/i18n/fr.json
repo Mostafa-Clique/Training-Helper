@@ -1,10 +1,6 @@
 {
  "@about": "Translations keyed by the English text shown on the page. Missing keys fall back to English. Keep {placeholders} and HTML tags.",
  "12 weeks. <span>30 minutes.</span> No kit.": "12 semaines. <span>30 minutes.</span> Sans matériel.",
- "<b>172</b> cm": "<b>172</b> cm",
- "start <b>112</b> kg": "départ <b>112</b> kg",
- "<b>5</b> push-ups": "<b>5</b> pompes",
- "<b>25 s</b> plank": "<b>25 s</b> de gainage",
  "<b>Start</b>Day 0": "<b>Départ</b>Jour 0",
  "<b>Checkpoint 1</b>Day 27": "<b>Bilan 1</b>Jour 27",
  "<b>Checkpoint 2</b>Day 55": "<b>Bilan 2</b>Jour 55",
@@ -552,5 +548,11 @@
  "Record": "Noter",
  "Close": "Fermer",
  "Keys: Space starts or pauses, arrows change the step.": "Touches : Espace lance ou met en pause, les flèches changent d'étape.",
- "Today's steps and record": "Étapes du jour et enregistrement"
+ "Today's steps and record": "Étapes du jour et enregistrement",
+ "Skip to content": "Aller au contenu",
+ "Up next": "À suivre",
+ "Your starting numbers": "Vos chiffres de départ",
+ "Height": "Taille",
+ "Start weight": "Poids de départ",
+ "Plank": "Gainage"
 }
