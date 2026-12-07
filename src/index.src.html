@@ -688,7 +688,7 @@ html.day-mode .d-grid{flex:1 1 auto;min-height:0}
       <div class="goal-t"><table id="dash-goals"></table></div>
     </div>
     <div class="viz span2" id="viz-weight">
-      <h3>Body weight</h3><p class="cap">Every weight you log on a day page, against the planned range of 0.5–0.8 kg a week.</p>
+      <h3>Body weight</h3><p class="cap">Every weight you log on a day page, against the planned loss of about 0.5–0.7% of your starting weight a week.</p>
       <div class="lg"><span><i class="k-line"></i>Logged weight, kg</span><span><i class="k-band"></i>Target range</span></div>
       <div class="plot"></div><div class="tip" hidden></div>
     </div>
@@ -964,8 +964,9 @@ function fillLog(){
   var h='<thead><tr><th>'+t('Measure')+'</th><th>'+t('Day {n}',{n:0})+'</th><th>'+t('Day {n}',{n:27})+'</th><th>'+t('Day {n}',{n:55})+'</th><th>'+t('Day {n}',{n:83})+'</th></tr></thead><tbody>';
   LOGROWS.forEach(function(r){
     h+='<tr><td>'+esc(t(r[1]))+'</td>';
-    for(var c=0;c<4;c++){var v=cpVal(r[0],c);
-      h+='<td><input id="log-'+r[0]+'-'+c+'" data-m="'+r[0]+'" data-c="'+c+'" type="text" inputmode="decimal" value="'+(v===null?'':v)+'" aria-label="'+esc(t(r[1])+', '+t('day {n}',{n:CP[c]}))+'">'+(r[2][c]?'<span class="hint">'+esc(t('target {v}',{v:rx(r[2][c]).replace(' to ',t(' to '))}))+'</span>':'<span class="hint">'+t('start')+'</span>')+'</td>';}
+    for(var c=0;c<4;c++){var v=cpVal(r[0],c),hint=r[2][c];
+      if(c&&(r[0]==='w'||r[0]==='pu'||r[0]==='pl')){var tg=target(r[0],c);hint=tg?(tg[0]===tg[1]?fx(tg[0]):fx(tg[0])+'–'+fx(tg[1])):'';}
+      h+='<td><input id="log-'+r[0]+'-'+c+'" data-m="'+r[0]+'" data-c="'+c+'" type="text" inputmode="decimal" value="'+(v===null?'':v)+'" aria-label="'+esc(t(r[1])+', '+t('day {n}',{n:CP[c]}))+'">'+(hint?'<span class="hint">'+esc(t('target {v}',{v:rx(hint).replace(' to ',t(' to '))}))+'</span>':c?'':'<span class="hint">'+t('start')+'</span>')+'</td>';}
     h+='</tr>';
   });
   tb.innerHTML=h+'</tbody>';
@@ -1558,14 +1559,18 @@ var player=(function(){
 var CP=[0,27,55,83];
 var METRICS=[['w','Body weight','kg',-1],['waist','Waist at the navel','cm',-1],['pu','Push-ups, one strict set','',1],['pl','Forearm plank','s',1],['sq','Squats in 60 s','',1]];
 function cpVal(m,i){if(i===0)return num(S.base[m]);var d=S.days[CP[i]];if(!d)return null;if(m==='w')return num(d.w);return d.cp?num(d.cp[m]):null;}
+/* targets follow the day 0 values; with the plan's own start (112 kg, 5 push-ups, 25 s) they give the plan's numbers */
+function wRef(){var b=num(S.base.w);if(b!==null)return b;var p=weights();return p.length?p[0].y:null;}
 function target(m,i){
-  var T={w:[[112,112],[108.5,110],[105,108],[102,105]],pu:[[5,5],[8,10],[12,15],[18,20]],pl:[[25,25],[45,45],[70,70],[90,90]]};
-  if(T[m])return T[m][i];
-  var b=num(S.base[m]);if(b===null)return null;
+  var b;
+  if(m==='w'){b=wRef();if(b===null)return null;var F=[[1,1],[0.96875,0.98214],[0.9375,0.96429],[0.91071,0.9375]][i];return [Math.round(b*F[0]*2)/2,Math.round(b*F[1]*2)/2];}
+  b=num(S.base[m]);if(b===null)return null;
+  if(m==='pu')return [[b,b],[b+3,b+5],[b+7,b+10],[b+13,b+15]][i];
+  if(m==='pl')return [[b,b],[b+20,b+20],[b+45,b+45],[b+65,b+65]][i];
   if(m==='sq')return [[b,b],[b+4,b+4],[b+8,b+8],[b+12,b+12]][i];
   return [[b,b],[b-3,b-2],[b-6,b-5],[b-10,b-8]][i];
 }
-function corridor(x){for(var i=0;i<3;i++){if(x<=CP[i+1]){var a=target('w',i),b=target('w',i+1),u=(x-CP[i])/(CP[i+1]-CP[i]);return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];}}return target('w',3);}
+function corridor(x){if(!target('w',0))return null;for(var i=0;i<3;i++){if(x<=CP[i+1]){var a=target('w',i),b=target('w',i+1),u=(x-CP[i])/(CP[i+1]-CP[i]);return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u];}}return target('w',3);}
 function weights(){var p=[];if(num(S.base.w)!==null)p.push({x:0,y:num(S.base.w)});for(var g=1;g<=84;g++){var d=S.days[g];if(d&&num(d.w)!==null)p.push({x:g,y:num(d.w)});}return p;}
 function rng(r,u){if(!r)return '–';return (r[0]===r[1]?fx(r[0]):fx(r[0])+'–'+fx(r[1]))+(u?' '+t(u):'');}
 function fx(v){return v===null?'–':nf(Math.round(v*10)/10);}
@@ -1573,7 +1578,7 @@ function fdate(iso){try{var p=String(iso).split('-');return new Date(+p[0],+p[1]
 var STICO={"on": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12.5 2.8 2.8L16.5 9.5\"/></svg>", "behind": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 7.5v5.5M12 16.5h.01\"/></svg>", "ahead": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 16.5v-9M8.5 11 12 7.5 15.5 11\"/></svg>", "none": "<svg class=\"ico\" viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M8.5 12h7\"/></svg>"};
 function statusOf(m,dir){
   var i,v;
-  if(m==='w'){var p=weights();if(p.length<2)return ['none','','Log a weight'];var l=p[p.length-1],c=corridor(Math.min(83,l.x));if(l.y>c[1]+0.3)return ['behind','','Behind'];if(l.y<c[0]-1.5)return ['ahead','','Faster than planned'];return ['on','','On track'];}
+  if(m==='w'){var p=weights();if(p.length<2)return ['none','','Log a weight'];var l=p[p.length-1],c=corridor(Math.min(83,l.x));if(!c)return ['none','','Log a weight'];if(l.y>c[1]+0.3)return ['behind','','Behind'];if(l.y<c[0]-1.5)return ['ahead','','Faster than planned'];return ['on','','On track'];}
   for(i=3;i>=1;i--){v=cpVal(m,i);if(v!==null)break;}
   if(i<1||v===null)return ['none','','First test on day 27'];
   var tg=target(m,i);if(!tg)return ['none','','Add your day 0 value'];
@@ -1583,23 +1588,25 @@ function statusOf(m,dir){
 function tipAttr(lines,cx){return ' data-tip="'+esc(lines.join('|'))+'"'+(cx===undefined?'':' data-cx="'+cx+'"');}
 function ticks(lo,hi,n){var span=hi-lo,step=Math.pow(10,Math.floor(Math.log(span/n)/Math.LN10)),e=span/n/step;step*=e>=5?10:e>=2?5:e>=1?2:1;var out=[],v=Math.ceil(lo/step)*step;for(;v<=hi+1e-9;v+=step)out.push(Math.round(v*1000)/1000);return out;}
 function chartWeight(W){
-  var H=250,m={l:40,r:76,t:16,b:28},pw=W-m.l-m.r,ph=H-m.t-m.b,p=weights(),ys=[101,113],i;
+  var H=250,m={l:40,r:76,t:16,b:28},pw=W-m.l-m.r,ph=H-m.t-m.b,p=weights(),ys=[],i,tg=[];
+  for(i=0;i<4;i++){var q0=target('w',i);if(q0){tg.push(q0);ys.push(q0[0],q0[1]);}}
   p.forEach(function(q){ys.push(q.y);});
+  if(!ys.length)ys=[70,80];
   var y0=Math.floor(Math.min.apply(null,ys)-0.5),y1=Math.ceil(Math.max.apply(null,ys)+0.5);
   function X(x){return m.l+x/84*pw;}function Y(y){return m.t+(y1-y)/(y1-y0)*ph;}
   var s='<svg viewBox="0 0 '+W+' '+H+'" width="'+W+'" height="'+H+'" role="img" aria-label="'+esc(t('Line chart of logged body weight against the target range. The same values are in the Goals and Recorded days tables.'))+'">';
   ticks(y0,y1,7).forEach(function(v){s+='<line class="gl" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(m.l-8)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>';});
   [0,14,28,42,56,70,84].forEach(function(d){s+='<text x="'+X(d)+'" y="'+(H-8)+'" text-anchor="middle">'+(d?d:esc(t('Day {n}',{n:0})))+'</text>';});
   s+='<line class="bl" x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+(H-m.b)+'" y2="'+(H-m.b)+'"/>';
-  var up='',dn='';for(i=0;i<4;i++){var tw=target('w',i);up+=(i?'L':'M')+X(CP[i])+' '+Y(tw[1]);dn='L'+X(CP[i])+' '+Y(tw[0])+dn;}
-  s+='<path class="band" d="'+up+dn+'Z"/><text x="'+(X(83)+8)+'" y="'+(Y(103.5)+4)+'">'+esc(t('{n} kg',{n:fx(102)+'–'+fx(105)}))+'</text>';
+  if(tg.length===4){var up='',dn='';for(i=0;i<4;i++){up+=(i?'L':'M')+X(CP[i])+' '+Y(tg[i][1]);dn='L'+X(CP[i])+' '+Y(tg[i][0])+dn;}
+    s+='<path class="band" d="'+up+dn+'Z"/><text x="'+(X(83)+8)+'" y="'+(Y((tg[3][0]+tg[3][1])/2)+4)+'">'+esc(t('{n} kg',{n:fx(tg[3][0])+'–'+fx(tg[3][1])}))+'</text>';}
   s+='<line class="xh" x1="0" x2="0" y1="'+m.t+'" y2="'+(H-m.b)+'"/>';
   if(p.length){
     s+='<path class="ln" d="'+p.map(function(q,j){return (j?'L':'M')+X(q.x)+' '+Y(q.y);}).join('')+'"/>';
     p.forEach(function(q){s+='<circle class="pt" cx="'+X(q.x)+'" cy="'+Y(q.y)+'" r="4.5"/>';});
     var l=p[p.length-1];s+='<text class="v" x="'+X(l.x)+'" y="'+(Y(l.y)-10)+'" text-anchor="'+(l.x<6?'start':'middle')+'">'+esc(t('{n} kg',{n:fx(l.y)}))+'</text>';
-    p.forEach(function(q,j){var a=j?(X(p[j-1].x)+X(q.x))/2:m.l,b=j<p.length-1?(X(q.x)+X(p[j+1].x))/2:W-m.r,c=corridor(Math.min(83,q.x));
-      s+='<rect class="hit" x="'+a+'" y="'+m.t+'" width="'+Math.max(1,b-a)+'" height="'+ph+'"'+tipAttr([t('Day {n}',{n:q.x}),t('{n} kg',{n:fx(q.y)}),t('Target {v}',{v:t('{n} kg',{n:fx(c[0])+'–'+fx(c[1])})})],X(q.x))+' data-cy="'+Y(q.y)+'"/>';});
+    p.forEach(function(q,j){var a=j?(X(p[j-1].x)+X(q.x))/2:m.l,b=j<p.length-1?(X(q.x)+X(p[j+1].x))/2:W-m.r,c=corridor(Math.min(83,q.x)),tl=[t('Day {n}',{n:q.x}),t('{n} kg',{n:fx(q.y)})];if(c)tl.push(t('Target {v}',{v:t('{n} kg',{n:fx(c[0])+'–'+fx(c[1])})}));
+      s+='<rect class="hit" x="'+a+'" y="'+m.t+'" width="'+Math.max(1,b-a)+'" height="'+ph+'"'+tipAttr(tl,X(q.x))+' data-cy="'+Y(q.y)+'"/>';});
   }
   if(p.length<2)s+='<text class="empty" x="'+(m.l+pw*0.3)+'" y="'+(m.t+ph*0.72)+'" text-anchor="middle">'+esc(t('Log your weight on a day page.'))+'</text>';
   return s+'</svg>';
@@ -1611,7 +1618,7 @@ function chartCP(W,mm){
   function X(i){return g.l+pw*(i+0.5)/4;}
   if(!ys.length){s+='<line class="bl" x1="'+g.l+'" x2="'+(W-g.r)+'" y1="'+(H-g.b)+'" y2="'+(H-g.b)+'"/>';for(i=0;i<4;i++)s+='<text x="'+X(i)+'" y="'+(H-8)+'" text-anchor="middle">'+(i?CP[i]:esc(t('Day {n}',{n:0})))+'</text>';
     return s+'<text class="empty" x="'+(g.l+pw/2)+'" y="'+(g.t+ph/2)+'" text-anchor="middle">'+esc(t('Add your day 0 value below.'))+'</text></svg>';}
-  var lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys),pad=Math.max(1,(hi-lo)*0.18);lo=Math.floor(lo-pad);hi=Math.ceil(hi+pad);
+  var lo=Math.min.apply(null,ys),hi=Math.max.apply(null,ys),pad=Math.max(1,(hi-lo)*0.18),pos=lo>=0;lo=Math.floor(lo-pad);hi=Math.ceil(hi+pad);if(pos&&lo<0)lo=0;
   function Y(y){return g.t+(hi-y)/(hi-lo)*ph;}
   ticks(lo,hi,4).forEach(function(v){s+='<line class="gl" x1="'+g.l+'" x2="'+(W-g.r)+'" y1="'+Y(v)+'" y2="'+Y(v)+'"/><text x="'+(g.l-6)+'" y="'+(Y(v)+4)+'" text-anchor="end">'+v+'</text>';});
   s+='<line class="bl" x1="'+g.l+'" x2="'+(W-g.r)+'" y1="'+(H-g.b)+'" y2="'+(H-g.b)+'"/>';
