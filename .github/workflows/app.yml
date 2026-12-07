@@ -1,0 +1,57 @@
+name: Build phone apps
+
+# Compiles the Capacitor apps on every change to them, and keeps an Android debug APK
+# (Actions run → Artifacts → training-helper-debug-apk) to install on a phone for testing.
+on:
+  pull_request:
+    paths: ['android/**', 'ios/**', 'site/**', 'package.json', 'package-lock.json', 'capacitor.config.json', '.github/workflows/app.yml']
+  push:
+    branches: [main]
+    paths: ['android/**', 'ios/**', 'site/**', 'package.json', 'package-lock.json', 'capacitor.config.json', '.github/workflows/app.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: npm ci
+      - run: npx cap sync android
+      - name: Build debug APK
+        working-directory: android
+        run: ./gradlew --no-daemon assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: training-helper-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 30
+
+  ios:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx cap sync ios
+      - name: Pick the newest Xcode
+        run: |
+          X=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$X"
+          xcodebuild -version
+      - name: Compile for the simulator (no signing)
+        working-directory: ios/App
+        run: xcodebuild -project App.xcodeproj -scheme App -sdk iphonesimulator -configuration Debug CODE_SIGNING_ALLOWED=NO build | tail -40; exit ${PIPESTATUS[0]}

@@ -16,7 +16,8 @@ Records are kept in your browser. Use **Dashboard → Back up your records** to 
 | `src/` | Page source (`index.src.html`), the exercise manifest, and translations in `src/i18n/<lang>.json` |
 | `generator/` | Python figure rig, the 23 exercise animations and the hand-written GLB exporter |
 | `tools/` | `make_page.py` builds `site/index.html`; `browser_check.py` is a headless smoke test |
-| `docs/` | The plan, work log, techniques and review notes from the first build |
+| `docs/` | The plan, work log, techniques and review notes from the first build; `STEPS.md` covers daily steps in the phone app |
+| `ios/`, `android/` | The phone app projects (Capacitor), with the app's own step readers: `StepsPlugin.swift` for Apple Health, `StepsPlugin.kt` for Health Connect |
 
 ## Build and test
 
@@ -28,6 +29,10 @@ python3 -m http.server --directory site 8000     # then open http://localhost:80
 ```
 
 Pushing changes under `site/` to `main` redeploys GitHub Pages through `.github/workflows/pages.yml`. When the models change, bump `VERSION` in `site/sw.js` so phones drop the old offline copy.
+
+## Phone app and daily steps
+
+The same page also ships as a phone app built with Capacitor (`package.json`, `capacitor.config.json`). After you allow it, the app reads your daily step totals from Apple Health or Health Connect and fills the steps on your days. The website cannot read step counts, so there you type them. Scope, build steps and what needs a developer account are in `docs/STEPS.md`. Privacy: `site/privacy.html`.
 
 ## Translations
 
