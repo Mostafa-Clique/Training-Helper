@@ -39,10 +39,10 @@ Both phone systems already count steps all day: the iPhone (and Apple Watch) int
 |---|---|
 | Page logic (consent, reading, filling days, card, first-launch question) | `src/index.src.html`, the `phone` module next to the backup code |
 | Translations of the new text | `src/i18n/ar.json`, `fr.json`, `es.json` |
-| iPhone step reader (HealthKit statistics query, one sum per day) | `native/ios/StepsPlugin.swift`, registered in `native/ios/AppViewController.swift` |
-| Android step reader (Health Connect aggregate by day) | `native/android/StepsPlugin.kt`, registered in `native/android/MainActivity.kt` |
-| Health Connect privacy link | `native/android/PrivacyPolicyActivity.kt`, `site/privacy.html` |
-| App shell config | `package.json`, `capacitor.config.json` |
+| iPhone step reader (HealthKit statistics query, one sum per day) | `ios/App/App/StepsPlugin.swift`, registered in `ios/App/App/AppViewController.swift`, which `CapacitorView.swift` creates |
+| Android step reader (Health Connect aggregate by day) | `android/app/src/main/java/app/traininghelper/plan/StepsPlugin.kt`, registered in `MainActivity.java` next to it |
+| Health Connect privacy link | `PrivacyPolicyActivity.kt` in the same Android folder, `site/privacy.html` |
+| App shell config and generated projects | `package.json`, `capacitor.config.json`, `ios/`, `android/` (made by `npx cap add`, then edited as below) |
 | Check with a fake native bridge | `tools/steps_check.py` |
 
 The page talks to the app through `Capacitor.nativePromise('Steps', method, options)`, which Capacitor's native bridge provides inside the app. The page loads no Capacitor JavaScript, so the website stays free of outside code.
@@ -70,8 +70,8 @@ No community health plugin is used; the step reader is the app's own code above.
 
 **iOS** (`ios/App/App`):
 - `Info.plist`: `NSHealthShareUsageDescription` = "Training Helper reads your daily step count to fill in the steps on your training days. It does not read anything else."
-- `App.entitlements`: `com.apple.developer.healthkit` = true (Xcode: Signing & Capabilities → + HealthKit).
-- `Main.storyboard`: the bridge view controller's custom class is `AppViewController`.
+- `App.entitlements`: `com.apple.developer.healthkit` = true, set as the target's entitlements file. In Xcode, Signing & Capabilities shows HealthKit once your team is picked.
+- `CapacitorView.swift` creates `AppViewController` instead of `CAPBridgeViewController`.
 
 **Android** (`android/app`):
 - `AndroidManifest.xml`: `<uses-permission android:name="android.permission.health.READ_STEPS"/>`; a `<queries>` entry for package `com.google.android.apps.healthdata`; `PrivacyPolicyActivity` with an intent filter for `androidx.health.ACTION_SHOW_PERMISSIONS_RATIONALE`, and an `activity-alias` for `android.intent.action.VIEW_PERMISSION_USAGE` with category `android.intent.category.HEALTH_PERMISSIONS` (Android 14 and later).
@@ -87,6 +87,10 @@ These steps need your accounts or a Mac, so they cannot be done from here:
 4. **Test on real phones**, an iPhone and an Android phone with Health Connect, before submitting.
 
 ## Build
+
+Not yet compiled: the build environment used for this change cannot download the Android SDK, and iOS needs a Mac. The first Android Studio and Xcode builds are the first real compile of the two step readers.
+
+The app icons and splash screen are still Capacitor's defaults.
 
 ```
 npm install                  # Capacitor packages (Node 24 or later)

@@ -104,7 +104,7 @@ class StepsPlugin : Plugin() {
                 val days = JSArray()
                 for (row in rows) {
                     val n = row.result[StepsRecord.COUNT_TOTAL] ?: continue
-                    days.put(JSObject().put("date", row.startTime.toLocalDate().toString()).put("steps", n))
+                    days.put(JSObject().put("date", row.startTime.toLocalDate().toString()).put("steps", n.toInt()))
                 }
                 call.resolve(JSObject().put("days", days))
             } catch (e: Exception) { call.reject(e.message ?: "could not read steps") }

@@ -1,6 +1,6 @@
 """Check the "Steps from your phone" card: website fallback, and the phone app flow with a fake native bridge.
 
-The fake stands in for the app's Steps plugin (native/ios, native/android) the way Capacitor exposes it:
+The fake stands in for the app's Steps plugin (ios/App/App/StepsPlugin.swift, android/.../StepsPlugin.kt) the way Capacitor exposes it:
 window.Capacitor.nativePromise('Steps', method, options).  Usage: python3 tools/steps_check.py [/path/to/chrome]
 """
 import asyncio, datetime, os, subprocess, sys, time

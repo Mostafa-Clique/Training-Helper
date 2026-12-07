@@ -17,7 +17,7 @@ Records are kept in your browser. Use **Dashboard → Back up your records** to 
 | `generator/` | Python figure rig, the 23 exercise animations and the hand-written GLB exporter |
 | `tools/` | `make_page.py` builds `site/index.html`; `browser_check.py` is a headless smoke test |
 | `docs/` | The plan, work log, techniques and review notes from the first build; `STEPS.md` covers daily steps in the phone app |
-| `native/` | The phone app's own step reader: Swift for Apple Health, Kotlin for Health Connect |
+| `ios/`, `android/` | The phone app projects (Capacitor), with the app's own step readers: `StepsPlugin.swift` for Apple Health, `StepsPlugin.kt` for Health Connect |
 
 ## Build and test
 
