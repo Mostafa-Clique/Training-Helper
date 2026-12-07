@@ -59,6 +59,13 @@ main:focus,h2:focus{outline:none}
 .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
 .num{font-variant-numeric:tabular-nums}
 .small{font-size:.875rem;color:var(--muted)}
+#ph-ask{max-width:min(460px,calc(100vw - 32px));border:1px solid var(--line);border-radius:var(--r-card);background:var(--panel);color:inherit;padding:20px}
+#ph-ask::backdrop{background:rgba(0,0,0,.45)}
+#r-steps-src{display:block;font-weight:400}
+.ph-days{display:grid;grid-template-columns:repeat(auto-fill,minmax(88px,1fr));gap:6px;margin:10px 0 0}
+.ph-days div{border:1px solid var(--line);border-radius:var(--r-ctl);padding:6px 8px;display:flex;flex-direction:column}
+.ph-days dt{order:2;font-size:.8rem;color:var(--muted)}
+.ph-days dd{order:1;margin:0;font-family:var(--display);font-size:1.25rem;font-weight:600;font-variant-numeric:tabular-nums}
 section.wrap{padding-top:var(--s7)}
 @media (max-width:640px){section.wrap{padding-top:var(--s6)}}
 .ico{width:1.1em;height:1.1em;vertical-align:-.18em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -595,7 +602,7 @@ html.day-mode .d-grid{flex:1 1 auto;min-height:0}
         <div class="r-form">
           <label class="wide" for="r-effort"><span>Effort, from 1 easy to 10 all-out <output id="r-effort-o" for="r-effort">7</output></span><input type="range" id="r-effort" min="1" max="10" step="1" value="7"></label>
           <label for="r-w">Body weight, kg<input type="number" id="r-w" min="40" max="250" step="0.1" inputmode="decimal"></label>
-          <label for="r-steps">Steps today<input type="number" id="r-steps" min="0" max="80000" step="100" inputmode="numeric"></label>
+          <label for="r-steps">Steps today<input type="number" id="r-steps" min="0" max="80000" step="100" inputmode="numeric" aria-describedby="r-steps-src"><small class="small" id="r-steps-src"></small></label>
           <label for="r-pu" class="cp-f">Push-ups, strict<input type="number" id="r-pu" min="0" max="200" inputmode="numeric"></label>
           <label for="r-pl" class="cp-f">Plank, seconds<input type="number" id="r-pl" min="0" max="900" inputmode="numeric"></label>
           <label for="r-sq" class="cp-f">Squats in 60 s<input type="number" id="r-sq" min="0" max="120" inputmode="numeric"></label>
@@ -706,6 +713,11 @@ html.day-mode .d-grid{flex:1 1 auto;min-height:0}
       <div class="lg"><span><i class="k-bar"></i>Your average</span><span><i class="k-tick"></i>Weekly target</span></div>
       <div class="plot"></div><div class="tip" hidden></div>
     </div>
+    <div class="viz span2" id="phone-steps">
+      <h3>Steps from your phone</h3>
+      <div id="ph-body"></div>
+      <p class="small" id="ph-msg" role="status" style="margin-top:8px"></p>
+    </div>
     <div class="viz span2">
       <h3>Recorded days</h3><p class="cap">Most recent first. Open a day to edit what you logged.</p>
       <div class="goal-t tall"><table id="dash-days"></table></div>
@@ -720,6 +732,12 @@ html.day-mode .d-grid{flex:1 1 auto;min-height:0}
       <p class="small" id="bk-msg" role="status" style="margin-top:8px"></p>
     </div>
   </div>
+  <dialog id="ph-ask" aria-labelledby="ph-ask-h">
+    <h3 id="ph-ask-h">Count your steps automatically?</h3>
+    <p class="cap" id="ph-ask-src"></p>
+    <p class="small">You can change this any time under Dashboard, Steps from your phone.</p>
+    <div class="d-nav" style="margin-top:12px"><button class="btn play" type="button" id="ph-ask-yes">Allow step count</button><button class="btn" type="button" id="ph-ask-no">Not now</button></div>
+  </dialog>
   <footer class="small" style="padding:22px 0 44px">Charts fill in as you save days. The same numbers appear in the tables, so nothing depends on colour alone.</footer>
 </main>
 
@@ -1208,6 +1226,105 @@ function commit(){save('state',S);sync.push();refresh();}
   try{if('serviceWorker' in navigator&&window.isSecureContext&&document.querySelector('link[rel=manifest]'))window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});}catch(e){}
 })();
 
+/* ---------------- daily steps from the phone (Apple Health / Health Connect) ----------------
+   Only inside the Training Helper phone app (Capacitor shell, see docs/STEPS.md). The app's own
+   "Steps" plugin reads daily step totals after the person allows it. On the website this card
+   only explains where the feature lives, and steps are typed by hand as before. */
+var phone=(function(){
+  var C=window.Capacitor,NATIVE=!!(C&&C.isNativePlatform&&C.isNativePlatform()&&C.nativePromise);
+  var P=load('phone',null)||{};          /* {on, asked, src, daily:{date:steps}, read} kept on this device */
+  var avail=null,busy=false;
+  var SRC={'apple-health':'Apple Health','health-connect':'Health Connect'};
+  function call(m,o){return C.nativePromise('Steps',m,o||{});}
+  function keep(){save('phone',P);}
+  function msg(x){var m=$('ph-msg');if(m)m.textContent=x||'';}
+  function iso(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2);}
+  function srcName(){return SRC[P.src]||t('your phone');}
+  function stepsOn(date){return P.on&&P.daily&&typeof P.daily[date]==='number'?P.daily[date]:null;}
+  /* copy phone totals into recorded days, never over a number typed by hand */
+  function apply(){
+    if(!P.on||!P.daily)return false;var ch=false;
+    for(var g=1;g<=84;g++){var d=S.days[g];if(!d||!d.date)continue;var v=stepsOn(d.date);if(v===null)continue;
+      if((num(d.steps)===null||d.stepsSrc==='phone')&&num(d.steps)!==v){d.steps=v;d.stepsSrc='phone';d.ts=Date.now();ch=true;}}
+    return ch;
+  }
+  function read(){
+    if(!NATIVE||!P.on||busy)return Promise.resolve();
+    busy=true;var to=new Date(),from=new Date();from.setDate(from.getDate()-90);
+    return call('daily',{from:iso(from),to:iso(to)}).then(function(r){
+      var m={};(r&&r.days||[]).forEach(function(x){if(x&&/^\d{4}-\d\d-\d\d$/.test(x.date)&&x.steps>=0)m[x.date]=Math.round(x.steps);});
+      P.daily=m;P.read=Date.now();keep();if(apply())commit();else{paint();}
+    }).catch(function(){msg(t('Could not read steps just now. Your typed steps still count.'));}).then(function(){busy=false;});
+  }
+  function check(){
+    if(!NATIVE)return Promise.resolve({available:false,reason:'web'});
+    return call('available').then(function(r){avail=r||{available:false};if(avail.source)P.src=avail.source;return avail;},function(){avail={available:false,reason:'unsupported'};return avail;});
+  }
+  function allow(){
+    msg('');
+    return check().then(function(a){
+      if(!a.available){paint();return;}
+      return call('request').then(function(r){
+        P.asked=Date.now();
+        if(r&&r.granted){P.on=true;keep();msg(t('Thanks. Steps now come from {x}.',{x:srcName()}));return read();}
+        P.on=false;keep();msg(t('Step access was not allowed. You can still type your steps on each day page.'));
+      });
+    }).catch(function(){msg(t('Could not ask for step access just now.'));}).then(paint);
+  }
+  function stop(){
+    P.on=false;P.daily={};keep();
+    for(var g=1;g<=84;g++){var d=S.days[g];if(d&&d.stepsSrc==='phone')d.stepsSrc='hand';}  /* numbers already saved stay */
+    commit();msg(t('Stopped. Steps already saved on your days stay. To remove the access fully, turn it off in {x} too.',{x:srcName()}));paint();
+  }
+  function ask(){                        /* first launch of the app: one in-page question before the system prompt */
+    if(!NATIVE||P.asked||P.on)return;
+    check().then(function(a){
+      if(!a.available)return;
+      var dl=$('ph-ask');if(!dl||!dl.showModal)return;
+      $('ph-ask-src').textContent=t('Training Helper can read your daily step totals from {x} and put them on your day pages and the dashboard. Nothing else is read, and the numbers stay on this phone.',{x:srcName()});
+      dl.showModal();
+    });
+  }
+  function paint(){
+    var b=$('ph-body');if(!b)return;var h='';
+    if(!NATIVE){
+      h='<p class="cap">'+esc(t('In the Training Helper phone app, your daily steps can come straight from Apple Health on iPhone or Health Connect on Android, after you allow it. A website cannot read your step count, so here you type steps on each day page.'))+'</p>';
+    }else if(avail&&!avail.available){
+      h='<p class="cap">'+esc(avail.reason==='not-installed'||avail.reason==='update-required'?t('Daily steps on Android come from Health Connect. Install or update it, then come back here.'):t('This phone cannot share step counts with the app. Type your steps on each day page instead.'))+'</p>'+
+        (avail.reason==='not-installed'||avail.reason==='update-required'?'<div class="d-nav" style="margin-top:8px"><button class="btn" type="button" id="ph-settings">'+esc(t('Get Health Connect'))+'</button></div>':'');
+    }else if(!P.on){
+      h='<p class="cap">'+esc(t('Training Helper can read your daily step totals from {x} and put them on your day pages and the dashboard. Nothing else is read, and the numbers stay on this phone.',{x:srcName()}))+'</p>'+
+        '<div class="d-nav" style="margin-top:8px"><button class="btn play" type="button" id="ph-allow">'+esc(t('Allow step count'))+'</button></div>';
+    }else{
+      var rows='',d=new Date();
+      for(var i=0;i<7;i++){var k=iso(d),v=stepsOn(k);rows+='<div><dt>'+esc(i?fdate(k):t('Today'))+'</dt><dd>'+(v===null?'–':esc(nf(v,0)))+'</dd></div>';d.setDate(d.getDate()-1);}
+      h='<p class="cap">'+esc(t('Daily step totals come from {x}. They fill the steps on each recorded day unless you typed a number yourself.',{x:srcName()}))+(P.read?' '+esc(t('Last read at {x}.',{x:new Date(P.read).toLocaleTimeString(NUMLOC,{hour:'2-digit',minute:'2-digit'})})):'')+'</p>'+
+        '<dl class="ph-days" aria-label="'+esc(t('Steps'))+'">'+rows+'</dl>'+
+        '<div class="d-nav" style="margin-top:8px"><button class="btn" type="button" id="ph-read">'+esc(t('Read steps now'))+'</button><button class="btn" type="button" id="ph-settings">'+esc(t('Manage access'))+'</button><button class="btn" type="button" id="ph-stop">'+esc(t('Stop reading steps'))+'</button></div>';
+    }
+    b.innerHTML=h;
+  }
+  document.addEventListener('click',function(ev){
+    var id=ev.target&&ev.target.closest&&ev.target.closest('button')&&ev.target.closest('button').id;
+    if(id==='ph-allow'||id==='ph-ask-yes'){if(id==='ph-ask-yes')$('ph-ask').close();allow();}
+    else if(id==='ph-ask-no'){P.asked=Date.now();keep();$('ph-ask').close();paint();}
+    else if(id==='ph-read')read();
+    else if(id==='ph-stop')stop();
+    else if(id==='ph-settings'&&NATIVE)call('openSettings').catch(function(){});
+  });
+  document.addEventListener('visibilitychange',function(){if(document.visibilityState==='visible'&&NATIVE)check().then(function(){read();paint();});});
+  function start(){if(!NATIVE){paint();return;}check().then(function(){paint();if(P.on)read();else ask();});}
+  return {
+    start:start,paint:paint,native:NATIVE,
+    /* record form: show the phone's number for that date, and fill the box when it is empty */
+    prefill:function(date){var el=$('r-steps-src'),v=stepsOn(date),inp=$('r-steps');if(!el)return;
+      if(v===null){el.textContent='';return;}
+      if(inp.value==='')inp.value=v;
+      el.textContent=t('{n} from {x}',{n:nf(v,0),x:srcName()});},
+    sourceOf:function(steps,date){var v=stepsOn(date);return v!==null&&v===steps?'phone':'hand';}
+  };
+})();
+
 var sync=(function(){
   var ref=null,busy=false,dirty=false,timer=null,status='local';
   var TXT={local:'Saved on this device only.',connecting:'Connecting to your account…',slow:'Still connecting. Your entries are safe on this device.',synced:'Saved to your account, so it follows you across devices.',saving:'Saving…',error:'Could not reach your account just now. Saved on this device; it will sync on the next save.'};
@@ -1461,7 +1578,7 @@ var player=(function(){
   function fillReview(){
     var d=S.days[st.g]||{},cp=d.cp||{},T=st.info.k==='T';
     $('r-effort').value=d.effort||7;$('r-effort-o').textContent=d.effort||7;
-    $('r-w').value=num(d.w)===null?'':d.w;$('r-steps').value=num(d.steps)===null?'':d.steps;$('r-note').value=d.note||'';
+    $('r-w').value=num(d.w)===null?'':d.w;$('r-steps').value=num(d.steps)===null?'':d.steps;$('r-note').value=d.note||'';phone.prefill(d.date||today());
     $('r-pu').value=num(cp.pu)===null?'':cp.pu;$('r-pl').value=num(cp.pl)===null?'':cp.pl;$('r-sq').value=num(cp.sq)===null?'':cp.sq;$('r-waist').value=num(cp.waist)===null?'':cp.waist;
     var f=document.querySelectorAll('.cp-f');for(var i=0;i<f.length;i++)f[i].hidden=!T;
     $('r-status').textContent='';$('r-after').hidden=true;
@@ -1473,6 +1590,7 @@ var player=(function(){
     if(!st)return;
     var d=S.days[st.g]||{},patch={done:true,effort:+$('r-effort').value,w:num($('r-w').value),steps:num($('r-steps').value),note:$('r-note').value.slice(0,200)};
     if(!d.date)patch.date=today();
+    patch.stepsSrc=patch.steps===null?undefined:phone.sourceOf(patch.steps,d.date||patch.date);if(!patch.stepsSrc)delete d.stepsSrc;
     if(st.info.k==='T')patch.cp={pu:num($('r-pu').value),pl:num($('r-pl').value),sq:num($('r-sq').value),waist:num($('r-waist').value)};
     putDay(st.g,patch);
     $('r-status').textContent=t('Saved.');$('r-after').hidden=false;paintRecorded();
@@ -1699,6 +1817,7 @@ function renderDash(){
   for(g=84;g>=1;g--){var x=S.days[g];if(!x||!x.done)continue;var I=dayInfo(g);
     rows+='<tr><td><a href="#day-'+g+'">'+esc(t('Day {n}',{n:g}))+'</a></td><td>'+esc(x.date?fdate(x.date):'–')+'</td><td>'+esc(dayName(I))+'</td><td>'+(x.dur?esc(t('{n} min',{n:Math.round(x.dur/60)})):'–')+'</td><td>'+(x.effort?x.effort+'/10':'–')+'</td><td>'+(num(x.w)===null?'–':esc(t('{n} kg',{n:fx(num(x.w))})))+'</td><td>'+(num(x.steps)===null?'–':nf(Math.round(num(x.steps)),0))+'</td><td>'+esc(x.note||'')+'</td></tr>';}
   $('dash-days').innerHTML='<thead><tr>'+['Day','Date','Session','Time','Effort','Weight','Steps','Note'].map(function(x){return '<th>'+t(x)+'</th>';}).join('')+'</tr></thead><tbody>'+(rows||'<tr><td colspan="8" class="small">'+esc(t('Nothing recorded yet. Open today\'s page, run the session and save it.'))+'</td></tr>')+'</tbody>';
+  phone.paint();
   var bf=$('dash-base');
   if(!bf.contains(document.activeElement)){
     bf.innerHTML=METRICS.map(function(mm){var v=num(S.base[mm[0]]);return '<label for="base-'+mm[0]+'">'+esc(t(mm[1])+(mm[2]?', '+t(mm[2]):''))+'<input id="base-'+mm[0]+'" data-base="'+mm[0]+'" type="number" step="0.1" inputmode="decimal" value="'+(v===null?'':v)+'"></label>';}).join('');
@@ -1770,7 +1889,7 @@ $('skip').addEventListener('click',function(ev){ev.preventDefault();var m=$({pla
 (function(){
   var b=BLOCKS[sel.b],k=dayKey(Math.floor(sel.day/7),sel.day%7),s=b[k];
   if(s&&s.items) current=s.items[0][0]; else if(s&&s.moves) current=s.moves[0];
-  renderBlocks();renderSession();renderLib();showInfo(current);markCurrent();refresh();route();sync.start();
+  renderBlocks();renderSession();renderLib();showInfo(current);markCurrent();refresh();route();sync.start();phone.start();
 })();
 window.__t={buildDay:buildDay,player:player,state:function(){return S;},putDay:putDay};
 })();

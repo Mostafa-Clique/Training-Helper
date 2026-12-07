@@ -1,0 +1,8 @@
+{
+  "appId": "app.traininghelper.plan",
+  "appName": "Training Helper",
+  "webDir": "site",
+  "backgroundColor": "#F1F3F0",
+  "android": { "allowMixedContent": false },
+  "ios": { "contentInset": "never" }
+}
