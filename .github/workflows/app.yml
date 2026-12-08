@@ -16,6 +16,8 @@ permissions:
 jobs:
   android:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write   # only to refresh the android-test pre-release when run by hand
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -36,6 +38,15 @@ jobs:
           name: training-helper-debug-apk
           path: android/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 30
+      - name: Share the APK as the android-test pre-release (manual runs only)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/debug/app-debug.apk training-helper-debug.apk
+          gh release delete android-test --yes --cleanup-tag || true
+          gh release create android-test training-helper-debug.apk --prerelease --target "$GITHUB_SHA" \
+            --title "Android test build" --notes "Debug build for testing on a phone. Not signed for the Play Store. Built from $GITHUB_SHA."
 
   ios:
     runs-on: macos-latest

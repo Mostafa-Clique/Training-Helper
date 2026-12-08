@@ -60,11 +60,14 @@ async def main():
             await pg.evaluate("""([a, b]) => { const s = JSON.parse(localStorage.getItem('m12.state') || 'null') || {days: {}, base: {}};
                 s.days[1] = {done: true, date: a, ts: 1}; s.days[2] = {done: true, date: b, steps: 1234, ts: 1};
                 localStorage.setItem('m12.state', JSON.stringify(s)); }""", [y.isoformat(), today.isoformat()])
-            await pg.goto('http://localhost:8766/index.html#dashboard')
+            await pg.goto('http://localhost:8766/index.html')   # first launch opens on the plan page
             await pg.reload()
             await pg.wait_for_timeout(800)
             if not await pg.evaluate("document.getElementById('ph-ask').open"): bad.append('app did not ask on first launch')
-            await pg.click('#ph-ask-yes')
+            if not await pg.is_visible('#ph-ask-yes'): bad.append('consent question is open but not visible on the plan page')
+            await pg.click('#ph-ask-yes', timeout=3000)
+            await pg.wait_for_timeout(500)
+            await pg.click('#prefs summary', timeout=3000)   # the page answers taps again
             await pg.wait_for_timeout(500)
             st = await pg.evaluate("JSON.parse(localStorage.getItem('m12.state'))")
             if st['days']['1'].get('steps') != 5100 or st['days']['1'].get('stepsSrc') != 'phone': bad.append('day 1 not filled: ' + str(st['days']['1']))
